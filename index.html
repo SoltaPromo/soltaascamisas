@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solta as Camisas</title>
+<meta name="claude:search" content="Cardápio de camisas de futebol de clubes e seleções, em laranja e preto. O visitante escolhe a liga ou o time numa barra lateral, busca pelo nome no topo e abre o anúncio no Mercado Livre. Vitrine de camisas organizada por liga e time.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vitrine de arquibancada, energia de promoção, mas limpa e fácil de achar a camisa
+   IDEA: a vitrine de uma loja de camisas — corredor de ligas à esquerda, araras de cada time à direita
+   PICTURE: a grade de camisas é a própria imagem; faixa preta com riscos laranja de velocidade no topo
+   COLOUR and TYPE: preto #111 dominante no topo e na barra, laranja #ff6a00 de destaque, branco no fundo das camisas; Archivo Black inclinada (como a marca) + Barlow
+   LAYOUT: topo com marca e busca; barra lateral de ligas/times (gaveta no celular); grade por time */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#0b0b0b);--card:light-dark(#fff,#181818);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#62625f,#a3a3a0);--line:light-dark(#e2e2de,#2a2a2a);--lar:#ff6a00;--lar2:#ff8a2a;--preto:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.marca,h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
+html{scroll-padding-top:90px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{position:sticky;top:0;z-index:20;will-change:transform;background:var(--preto);color:#fff;border-bottom:4px solid var(--lar)}
+.topo .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px max(3vw,14px);flex-wrap:wrap}
+.marca{margin:0;font-size:clamp(22px,3vw,30px);line-height:1;transform:skewX(-9deg);white-space:nowrap;letter-spacing:.01em}
+.marca span{color:var(--lar)}
+.busca{flex:1 1 280px;position:relative}
+.busca input{width:100%;height:46px;border-radius:999px;border:2px solid #333;background:#1c1c1c;color:#fff;padding:0 18px 0 44px;font-size:16px}
+.busca input::placeholder{color:#9a9a9a}
+.busca input:focus{border-color:var(--lar);outline:none}
+.busca svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--lar)}
+.menu-btn{display:none;height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--lar);background:transparent;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.riscos{height:10px;background:repeating-linear-gradient(-60deg,var(--lar) 0 10px,transparent 10px 22px);opacity:.9}
+@media(max-width:860px){html{scroll-padding-top:20px}.menu-btn{display:inline-flex;align-items:center;gap:8px}.topo .in{gap:10px}.busca{order:3;flex-basis:100%}}
+</style>
+<header class="topo"><div class="in">
+  <p class="marca">SOLTA AS <span>CAMISAS</span></p>
+  <button class="menu-btn" id="abrir" aria-controls="lado" aria-expanded="false">☰ Ligas e times</button>
+  <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Busque um time, seleção ou ano (ex.: Flamengo 2026)" aria-label="Buscar camisa" autocomplete="off"></label>
+</div><div class="riscos"></div></header>
+
+<style>
+.corpo{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding:0 max(3vw,14px)}
+.lado{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto;padding:20px 4px 30px 0;scrollbar-width:thin}
+.lado .tit{font-family:"Archivo Black",sans-serif;font-size:13px;color:var(--mute);margin:0 0 8px 10px;letter-spacing:.02em}
+.lado a{display:block;text-decoration:none;padding:7px 10px;border-radius:8px;font-size:15px;line-height:1.3}
+.lado a:hover{background:var(--line)}
+.lado a[aria-current=true]{background:var(--lar);color:#111;font-weight:700}
+.lado .todas{font-weight:700;margin-bottom:8px}
+.lado details{border-top:1px solid var(--line);padding:4px 0}
+.lado summary{list-style:none;cursor:pointer;padding:9px 10px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;border-radius:8px}
+.lado summary::-webkit-details-marker{display:none}
+.lado summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--lar);border-bottom:2px solid var(--lar);transform:rotate(45deg);transition:transform .15s}
+.lado details[open] summary::after{transform:rotate(-135deg)}
+.lado .geral{font-weight:600;color:var(--lar)}
+.lado .geral[aria-current=true]{color:#111}
+.lado .times{padding-left:8px}
+.fundo{display:none}
+@media(max-width:860px){
+  .corpo{grid-template-columns:minmax(0,1fr)}
+  .lado{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(86vw,330px);max-height:none;background:var(--card);padding:18px 14px 40px;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+  .lado.on{transform:none}
+  .fundo.on{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5)}
+  .fechar{display:flex!important}
+}
+.fechar{display:none;justify-content:space-between;align-items:center;margin:0 0 12px 10px}
+.fechar button{width:44px;height:44px;border:0;border-radius:10px;background:var(--line);font-size:20px;cursor:pointer}
+</style>
+<div class="corpo">
+<aside class="lado" id="lado" aria-label="Ligas e times">
+  <div class="fechar"><span class="tit" style="margin:0">LIGAS E TIMES</span><button id="fechar" aria-label="Fechar">×</button></div>
+  <nav id="nav"></nav>
+</aside>
+<div class="fundo" id="fundo"></div>
+
+<style>
+main{padding:22px 0 50px}
+.cab h1{margin:0 0 4px;font-size:clamp(28px,4vw,42px);line-height:1.05;transform:skewX(-6deg);transform-origin:left}
+.cab p{margin:0;color:var(--mute);font-size:15px}
+.pagina{padding-top:26px}
+.pagina h2{margin:0 0 12px;font-size:clamp(20px,2.6vw,26px);line-height:1.1;display:flex;align-items:center;gap:10px}
+.pagina h2::before{content:"";width:6px;height:1em;background:var(--lar);border-radius:2px;transform:skewX(-12deg)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+@media(max-width:600px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.fig{position:relative;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 8px 20px -14px rgba(0,0,0,.4);display:flex;flex-direction:column;transition:transform .15s}
+.fig:hover{transform:translateY(-2px)}
+.fig .foto{position:relative;aspect-ratio:1;background:#fff;display:block;overflow:hidden}
+.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fig .tags{position:absolute;top:8px;left:8px;display:flex;gap:4px;flex-wrap:wrap}
+.fig .tag{background:var(--preto);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.fig .tag.r{background:var(--lar);color:#111}
+.fig .txt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.fig .nome{margin:0;font-weight:600;font-size:15px;line-height:1.3}
+.btn{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--lar);color:#111;font-weight:800;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--lar2)}
+.fig.sem .foto{opacity:.45}.fig.sem .btn{background:#555;color:#fff}
+@media(max-width:600px){.fig .txt{padding:8px 9px 10px}.fig .nome{font-size:14px}.btn{font-size:13.5px}}
+.vazio{padding:50px 0;text-align:center;color:var(--mute)}
+</style>
+<main id="main" aria-live="polite"><p class="vazio">Carregando o cardápio…</p></main>
+</div>
+
+<style>
+.rodape{background:var(--preto);color:#cfcfcf;padding:28px max(3vw,14px) 36px;font-size:14px;border-top:4px solid var(--lar)}
+.rodape .in{max-width:1320px;margin:0 auto;display:grid;gap:8px}
+.rodape strong{color:#fff}
+</style>
+<footer class="rodape"><div class="in">
+  <p><strong>Publicidade:</strong> os botões levam a anúncios do Mercado Livre por links de afiliado. Podemos receber comissão pelas compras, sem custo a mais para você.</p>
+  <p>A compra é feita direto no Mercado Livre: pagamento, entrega, impostos, trocas e garantia seguem as regras do Mercado Livre e do vendedor.</p>
+  <p>Fotos ilustrativas. Confira tamanhos e detalhes no anúncio antes de comprar.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sem=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const slug=s=>sem(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let D=[],ligas=[],sel={tipo:'todas'},q='';
+function nav(){
+  const cur=(t,v)=>sel.tipo===t&&(v===undefined||sel.v===v);
+  let h=`<a href="#todas" class="todas" data-tipo="todas" aria-current="${cur('todas')}">Todas as camisas</a>`;
+  for(const [g,times] of ligas){
+    const sele=g==='Seleções',aberto=(sel.tipo==='liga'&&sel.v===g)||(sel.tipo==='time'&&times.includes(sel.v));
+    h+=`<details${aberto?' open':''}><summary>${esc(g)}</summary><a class="geral" href="#${slug(g)}" data-tipo="liga" data-v="${esc(g)}" aria-current="${cur('liga',g)}">${sele?'Todas':'Todos'}</a><div class="times">${times.map(t=>`<a href="#${slug(t)}" data-tipo="time" data-v="${esc(t)}" aria-current="${cur('time',t)}">${esc(t)}</a>`).join('')}</div></details>`;
+  }
+  $('#nav').innerHTML=h;
+}
+function card(c){
+  const tags=[c.k!=='Camisa'?`<span class="tag">${esc(c.k)}</span>`:'',c.r?'<span class="tag r">Retrô</span>':''].join('');
+  const ok=!!c.l,href=ok?`href="${esc(c.l)}" target="_blank" rel="noopener sponsored"`:'';
+  return `<article class="fig${ok?'':' sem'}"><a class="foto" ${href} tabindex="-1" aria-hidden="true"><img loading="lazy" src="${esc(c.f)}" alt=""></a><span class="tags">${tags}</span>
+<div class="txt"><p class="nome">${esc(c.n)}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>`:`<span class="btn">Peça na DM</span>`}</div></article>`;
+}
+function render(){
+  const termos=sem(q).split(/\s+/).filter(Boolean);
+  let L=D,titulo='Todas as camisas',sub='Escolha uma liga ou um time, ou busque pelo nome.';
+  if(termos.length){L=D.filter(c=>termos.every(w=>c._b.includes(w)));titulo=`Busca: “${q.trim()}”`;sub=''}
+  else if(sel.tipo==='liga'){L=D.filter(c=>c.g===sel.v);titulo=sel.v==='Seleções'?'Seleções':sel.v;sub=''}
+  else if(sel.tipo==='time'){L=D.filter(c=>c.t===sel.v);titulo=sel.v;sub=''}
+  const grupos=new Map();for(const c of L){if(!grupos.has(c.t))grupos.set(c.t,[]);grupos.get(c.t).push(c)}
+  const unico=sel.tipo==='time'&&!termos.length;
+  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(L.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')
+    :`<p class="vazio">Nenhuma camisa encontrada. Tente outro time, seleção ou ano.</p>`);
+  nav();
+}
+function escolher(tipo,v){sel={tipo,v};q='';$('#q').value='';render();fecharMenu();window.scrollTo({top:0})}
+function lerHash(){
+  const h=decodeURIComponent(location.hash.slice(1));if(!h||h==='todas')return escolher('todas');
+  for(const [g,times] of ligas){if(slug(g)===h)return escolher('liga',g);const t=times.find(t=>slug(t)===h);if(t)return escolher('time',t)}
+}
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-tipo]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));escolher(a.dataset.tipo,a.dataset.v)});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;render()},120)});
+const lado=$('#lado'),fundo=$('#fundo'),abrir=$('#abrir');
+function fecharMenu(){lado.classList.remove('on');fundo.classList.remove('on');abrir.setAttribute('aria-expanded','false')}
+abrir.addEventListener('click',()=>{lado.classList.add('on');fundo.classList.add('on');abrir.setAttribute('aria-expanded','true')});
+$('#fechar').addEventListener('click',fecharMenu);fundo.addEventListener('click',fecharMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenu()});
+window.addEventListener('hashchange',lerHash);
+// (11/12) no celular o topo acompanha a rolagem: rolando para baixo ele sai junto com o dedo; para cima, volta
+const topo=$('.topo'),estreito=matchMedia('(max-width:860px)');let ultY=scrollY,desl=0;
+addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-ultY;ultY=y;
+  if(!estreito.matches||lado.classList.contains('on')){if(desl){desl=0;topo.style.transform=''}return}
+  const h=topo.offsetHeight;desl=Math.min(h,Math.max(0,desl+d));if(y<=0)desl=0;
+  topo.style.transform=desl?`translateY(${-desl}px)`:''},{passive:true});
+estreito.addEventListener('change',()=>{desl=0;topo.style.transform=''});
+fetch('dados.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));
+  const m=new Map();for(const c of D){if(!m.has(c.g))m.set(c.g,[]);if(!m.get(c.g).includes(c.t))m.get(c.g).push(c.t)}
+  ligas=[...m].map(([g,t])=>[g,t.sort((a,b)=>a.localeCompare(b,'pt'))]);
+  lerHash();if(!location.hash)render();
+}).catch(()=>{$('#main').innerHTML='<p class="vazio">Não foi possível carregar o cardápio agora. Tente de novo em instantes.</p>'});
+}
+</script>
+</body>
+</html>
