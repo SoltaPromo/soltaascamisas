@@ -154,7 +154,7 @@ function render(){
   const grupos=new Map();for(const c of L){if(!grupos.has(c.t))grupos.set(c.t,[]);grupos.get(c.t).push(c)}
   const unico=sel.tipo==='time'&&!termos.length;
   $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(L.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')
-    :`<p class="vazio">${D.length?'Nenhuma camisa encontrada. Tente outro time, seleção ou ano.':'Links sendo atualizados, voltamos em breve!'}</p>`);
+    :`<p class="vazio">${D.length?'Nenhuma camisa encontrada. Tente outro time, seleção ou ano.':esc(TARJA)}</p>`);
   nav();
 }
 function escolher(tipo,v){sel={tipo,v};q='';$('#q').value='';render();fecharMenu();window.scrollTo({top:0})}
@@ -180,9 +180,11 @@ estreito.addEventListener('change',()=>{desl=0;topo.style.transform=''});
 function vazioComFundo(d){
   const F=d.fundo||[];document.body.classList.add('sem-nada');
   $('#main').innerHTML=`<div class="grade borrado" style="padding-top:8px" aria-hidden="true">${F.map(c=>`<article class="fig"><span class="foto"><img src="${esc(c.f)}" alt=""></span><div class="txt"><p class="nome">${esc(c.n)}</p><span class="btn">Ver anúncio ↗</span></div></article>`).join('')}</div>`;
-  document.body.insertAdjacentHTML('beforeend','<div class="tarja" role="status">Links sendo atualizados, voltamos em breve!</div>');
+  document.body.insertAdjacentHTML('beforeend',`<div class="tarja" role="status">${esc(d.tarja||'Links sendo atualizados, voltamos em breve!')}</div>`);
 }
+let TARJA='Links sendo atualizados, voltamos em breve!';
 fetch('dados.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  if(d.tarja)TARJA=d.tarja;
   D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));
   const m=new Map();for(const c of D){if(!m.has(c.g))m.set(c.g,[]);if(!m.get(c.g).includes(c.t))m.get(c.g).push(c.t)}
   ligas=[...m].map(([g,t])=>[g,t.sort((a,b)=>a.localeCompare(b,'pt'))]);
