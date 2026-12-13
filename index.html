@@ -103,6 +103,13 @@ main{padding:22px 0 50px}
 .fig.sem .foto{opacity:.45}.fig.sem .btn{background:#555;color:#fff}
 @media(max-width:600px){.fig .txt{padding:8px 9px 10px}.fig .nome{font-size:14px}.btn{font-size:13.5px}}
 .vazio{padding:50px 0;text-align:center;color:var(--mute)}
+.pag{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:34px 0 6px}
+.pag button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.pag button:hover:not(:disabled){border-color:var(--lar)}
+.pag button[aria-current=page]{background:var(--lar);border-color:var(--lar);color:#111}
+.pag button:disabled{opacity:.4;cursor:default}
+.pag .ret{padding:0 4px;color:var(--mute)}
+.pag-info{text-align:center;color:var(--mute);font-size:14px;margin:0}
 .sem-nada .corpo{grid-template-columns:minmax(0,1fr)}.sem-nada .lado,.sem-nada .menu-btn,.sem-nada .busca{display:none}
 .borrado .fig{pointer-events:none}.borrado .foto img{filter:blur(14px) saturate(1.1);transform:scale(1.15)}
 .borrado .nome{filter:blur(6px);user-select:none}.borrado .btn{filter:blur(3px)}
@@ -113,14 +120,80 @@ main{padding:22px 0 50px}
 </div>
 
 <style>
-.rodape{background:var(--preto);color:#cfcfcf;padding:28px max(3vw,14px) 36px;font-size:14px;border-top:4px solid var(--lar)}
+.rodape{background:var(--preto);color:#cfcfcf;padding:34px max(3vw,14px) 36px;font-size:14px;border-top:4px solid var(--lar)}
 .rodape .in{max-width:1320px;margin:0 auto;display:grid;gap:8px}
 .rodape strong{color:#fff}
+.faq{max-width:860px;margin:0 auto 30px;width:100%}
+.faq h2{margin:0 0 4px;color:#fff;font-size:clamp(22px,3vw,30px);transform:skewX(-6deg);transform-origin:left}
+.faq h2 span{color:var(--lar)}
+.faq .sub{margin:0 0 16px;color:#a9a9a9;font-size:15px}
+.faq details{border-top:1px solid #2c2c2c}
+.faq details:last-of-type{border-bottom:1px solid #2c2c2c}
+.faq summary{list-style:none;cursor:pointer;padding:15px 34px 15px 2px;position:relative;color:#fff;font-weight:700;font-size:16.5px;line-height:1.35}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--lar);font-size:24px;font-weight:700;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq summary:hover{color:var(--lar2)}
+.faq .r{padding:0 2px 16px;color:#d6d6d6;font-size:15.5px;line-height:1.55}
+.faq .r p{margin:0 0 8px}.faq .r p:last-child{margin:0}
+.faq .r ol{margin:0;padding-left:20px}.faq .r li{margin-bottom:4px}
+.aviso-legal{max-width:860px;margin:0 auto;width:100%;border-top:1px solid #2c2c2c;padding-top:18px;font-size:13.5px;color:#a9a9a9}
+.aviso-legal p{margin:0 0 6px}
 </style>
 <footer class="rodape"><div class="in">
-  <p><strong>Publicidade:</strong> os botões levam a anúncios do Mercado Livre por links de afiliado. Podemos receber comissão pelas compras, sem custo a mais para você.</p>
-  <p>A compra é feita direto no Mercado Livre: pagamento, entrega, impostos, trocas e garantia seguem as regras do Mercado Livre e do vendedor.</p>
+<section class="faq" id="duvidas" aria-labelledby="faq-t">
+  <h2 id="faq-t">DÚVIDAS <span>FREQUENTES</span></h2>
+  <p class="sub">Primeira vez por aqui? Em 2 minutos você entende como tudo funciona.</p>
+
+  <details><summary>O que é o Solta as Camisas?</summary><div class="r">
+    <p>Somos uma vitrine de camisas de futebol. A gente procura camisas de clubes e seleções à venda no <strong>Mercado Livre</strong>, confere cada uma e organiza tudo aqui por liga e por time, para você achar rápido.</p>
+    <p>Nós não vendemos nem entregamos nada: a compra é feita direto no Mercado Livre, com a sua conta de lá.</p>
+  </div></details>
+
+  <details><summary>Como eu compro uma camisa?</summary><div class="r"><ol>
+    <li>Ache a camisa pela busca ou pelo menu de ligas e times.</li>
+    <li>Toque em <strong>“Ver anúncio”</strong>: abre o anúncio no Mercado Livre.</li>
+    <li>Lá, escolha o tamanho e confira o prazo de entrega e o valor final.</li>
+    <li>Compre normalmente pelo Mercado Livre, como qualquer outra compra.</li>
+  </ol></div></details>
+
+  <details><summary>Por que o anúncio no Mercado Livre tem outro título ou outras fotos?</summary><div class="r">
+    <p>Muitas lojas internacionais anunciam as camisas com títulos e fotos genéricos. Por isso a gente identifica cada uma e mostra aqui a foto da camisa, para você saber o que está escolhendo.</p>
+    <p>As fotos do nosso cardápio são de referência. Na hora da compra, valem o anúncio e as opções do Mercado Livre: tamanhos, variações, preço e prazo. Ficou com dúvida se é a camisa certa? Fale com a gente antes de comprar.</p>
+  </div></details>
+
+  <details><summary>As camisas são oficiais?</summary><div class="r">
+    <p>Não. São camisas fabricadas na China e vendidas por lojas internacionais no Mercado Livre, sem ligação com os clubes ou com as marcas. Antes de comprar, vale olhar as avaliações e as perguntas de outros compradores no anúncio.</p>
+  </div></details>
+
+  <details><summary>Como funcionam o pagamento e a entrega?</summary><div class="r">
+    <p>Tudo pelo Mercado Livre: você paga com as formas que ele oferece e acompanha a entrega em “Minhas compras”. O prazo aparece no anúncio antes de você comprar.</p>
+    <p>Como as lojas são internacionais, a entrega costuma demorar mais do que uma compra feita no Brasil.</p>
+  </div></details>
+
+  <details><summary>Vou pagar alguma taxa ou imposto quando chegar?</summary><div class="r">
+    <p>O Mercado Livre participa do programa <strong>Remessa Conforme</strong> da Receita Federal: os impostos de importação, quando houver, já aparecem e são pagos no fechamento da compra. Você vê o valor final antes de pagar, sem cobrança surpresa na entrega.</p>
+  </div></details>
+
+  <details><summary>E se a camisa não chegar, vier errada ou a loja sair do ar?</summary><div class="r">
+    <p>Sua compra é protegida pela <strong>Compra Garantida</strong> do Mercado Livre: se o produto não chegar ou vier diferente do anunciado, você pode pedir o reembolso, conforme as regras e os prazos do Mercado Livre. É só abrir uma reclamação em “Minhas compras”.</p>
+    <p>Se a loja sair do ar depois da sua compra, o pedido continua valendo e segue sendo acompanhado pelo Mercado Livre.</p>
+  </div></details>
+
+  <details><summary>Por que uma camisa sumiu ou o link mudou?</summary><div class="r">
+    <p>As lojas mudam os anúncios com frequência. Por isso a gente confere os links o dia inteiro: camisas entram e saem todos os dias, e um link que parou de funcionar sai do cardápio na hora. Se a camisa que você viu sumiu, ela pode voltar em breve.</p>
+  </div></details>
+
+  <details><summary>Não achei a camisa que eu queria. E agora?</summary><div class="r">
+    <p>Chame a gente nas nossas redes e conte qual camisa você procura (time, modelo e ano). A gente procura e te manda o link, se encontrar.</p>
+  </div></details>
+</section>
+
+<div class="aviso-legal">
+  <p><strong>Publicidade:</strong> os botões levam a anúncios do Mercado Livre por links de afiliado. Podemos receber comissão pelas compras, sem nenhum custo a mais para você.</p>
+  <p>A compra é feita direto no Mercado Livre: pagamento, entrega, impostos, trocas e garantia seguem as regras do Mercado Livre e da loja vendedora.</p>
   <p>Fotos ilustrativas. Confira tamanhos e detalhes no anúncio antes de comprar.</p>
+</div>
 </div></footer>
 
 <script>
@@ -129,7 +202,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sem=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const slug=s=>sem(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-let D=[],ligas=[],sel={tipo:'todas'},q='';
+let D=[],ligas=[],sel={tipo:'todas'},q='',pag=1;
+const POR_PAG=24;          // (13/12) cardapio em paginas: no maximo 24 camisas por pagina
 function nav(){
   const cur=(t,v)=>sel.tipo===t&&(v===undefined||sel.v===v);
   let h=`<a href="#todas" class="todas" data-tipo="todas" aria-current="${cur('todas')}">Todas as camisas</a>`;
@@ -151,19 +225,27 @@ function render(){
   if(termos.length){L=D.filter(c=>termos.every(w=>c._b.includes(w)));titulo=`Busca: “${q.trim()}”`;sub=''}
   else if(sel.tipo==='liga'){L=D.filter(c=>c.g===sel.v);titulo=sel.v==='Seleções'?'Seleções':sel.v;sub=''}
   else if(sel.tipo==='time'){L=D.filter(c=>c.t===sel.v);titulo=sel.v;sub=''}
-  const grupos=new Map();for(const c of L){if(!grupos.has(c.t))grupos.set(c.t,[]);grupos.get(c.t).push(c)}
+  const total=Math.max(1,Math.ceil(L.length/POR_PAG));pag=Math.min(Math.max(1,pag),total);
+  const P=L.slice((pag-1)*POR_PAG,pag*POR_PAG);
+  const grupos=new Map();for(const c of P){if(!grupos.has(c.t))grupos.set(c.t,[]);grupos.get(c.t).push(c)}
   const unico=sel.tipo==='time'&&!termos.length;
-  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(L.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')
+  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(L.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')+paginacao(total)
     :`<p class="vazio">${D.length?'Nenhuma camisa encontrada. Tente outro time, seleção ou ano.':esc(TARJA)}</p>`);
   nav();
 }
-function escolher(tipo,v){sel={tipo,v};q='';$('#q').value='';render();fecharMenu();window.scrollTo({top:0})}
+function paginacao(total){
+  if(total<2)return '';
+  const nums=[];for(let i=1;i<=total;i++){if(i===1||i===total||Math.abs(i-pag)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}
+  return `<nav class="pag" aria-label="Páginas"><button data-p="${pag-1}" ${pag===1?'disabled':''} aria-label="Página anterior">‹ Anterior</button>${nums.map(n=>n==='…'?'<span class="ret">…</span>':`<button data-p="${n}" ${n===pag?'aria-current="page"':''} aria-label="Página ${n}">${n}</button>`).join('')}<button data-p="${pag+1}" ${pag===total?'disabled':''} aria-label="Próxima página">Próxima ›</button></nav><p class="pag-info">Página ${pag} de ${total}</p>`;
+}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.pag button[data-p]');if(!b||b.disabled)return;pag=+b.dataset.p;render();$('#main').scrollIntoView({block:'start'})});
+function escolher(tipo,v){sel={tipo,v};q='';pag=1;$('#q').value='';render();fecharMenu();window.scrollTo({top:0})}
 function lerHash(){
   const h=decodeURIComponent(location.hash.slice(1));if(!h||h==='todas')return escolher('todas');
   for(const [g,times] of ligas){if(slug(g)===h)return escolher('liga',g);const t=times.find(t=>slug(t)===h);if(t)return escolher('time',t)}
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-tipo]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));escolher(a.dataset.tipo,a.dataset.v)});
-let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;render()},120)});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;pag=1;render()},120)});
 const lado=$('#lado'),fundo=$('#fundo'),abrir=$('#abrir');
 function fecharMenu(){lado.classList.remove('on');fundo.classList.remove('on');abrir.setAttribute('aria-expanded','false')}
 abrir.addEventListener('click',()=>{lado.classList.add('on');fundo.classList.add('on');abrir.setAttribute('aria-expanded','true')});
