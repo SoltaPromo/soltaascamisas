@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Solta as Camisas</title>
-<meta name="claude:search" content="Cardápio de camisas de futebol de clubes e seleções, em laranja e preto. O visitante escolhe a liga ou o time numa barra lateral, busca pelo nome no topo e abre o anúncio no Mercado Livre. Vitrine de camisas organizada por liga e time.">
+<title>Camizzada</title>
+<meta name="description" content="Camizzada: catálogo de camisas de futebol de clubes e seleções, com links conferidos todos os dias para compra no Mercado Livre.">
+<meta name="claude:search" content="Catálogo de camisas de futebol de clubes e seleções, em laranja e preto. O visitante filtra por liga ou time, busca pelo nome no topo e abre o anúncio no Mercado Livre.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: vitrine de arquibancada, energia de promoção, mas limpa e fácil de achar a camisa
-   IDEA: a vitrine de uma loja de camisas — corredor de ligas à esquerda, araras de cada time à direita
+   IDEA: a vitrine de uma loja de camisas — corredor de ligas (filtros), araras de cada time
    PICTURE: a grade de camisas é a própria imagem; faixa preta com riscos laranja de velocidade no topo
-   COLOUR and TYPE: preto #111 dominante no topo e na barra, laranja #ff6a00 de destaque, branco no fundo das camisas; Archivo Black inclinada (como a marca) + Barlow
-   LAYOUT: topo com marca e busca; barra lateral de ligas/times (gaveta no celular); grade por time */
+   COLOUR and TYPE: preto #111 dominante no topo, laranja #ff6a00 de destaque; Archivo Black inclinada (marca) + Barlow
+   LAYOUT: CELULAR PRIMEIRO (regra do usuário, 13/12): topo com marca + redes, depois Filtros + busca na mesma linha */
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#0b0b0b);--card:light-dark(#fff,#181818);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#62625f,#a3a3a0);--line:light-dark(#e2e2de,#2a2a2a);--lar:#ff6a00;--lar2:#ff8a2a;--preto:#111}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -21,6 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-
 a{color:inherit}button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--lar);outline-offset:2px}
 html{scroll-padding-top:90px}
+html.trava,html.trava body{overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -29,26 +31,43 @@ html{scroll-padding-top:90px}
 <style>
 .topo{position:sticky;top:0;z-index:20;will-change:transform;background:var(--preto);color:#fff;border-bottom:4px solid var(--lar)}
 .topo .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px max(3vw,14px);flex-wrap:wrap}
-.marca{margin:0;font-size:clamp(22px,3vw,30px);line-height:1;transform:skewX(-9deg);white-space:nowrap;letter-spacing:.01em}
+.marca{margin:0;font-size:clamp(24px,3vw,32px);line-height:1;transform:skewX(-9deg);white-space:nowrap;letter-spacing:.02em;color:#fff;text-decoration:none}
 .marca span{color:var(--lar)}
-.busca{flex:1 1 280px;position:relative}
-.busca input{width:100%;height:46px;border-radius:999px;border:2px solid #333;background:#1c1c1c;color:#fff;padding:0 18px 0 44px;font-size:16px}
+.linha2{flex:1 1 300px;display:flex;gap:10px;align-items:center}
+.busca{flex:1 1 auto;position:relative}
+.busca input{width:100%;height:46px;border-radius:999px;border:2px solid #333;background:#1c1c1c;color:#fff;padding:0 16px 0 42px;font-size:16px;text-overflow:ellipsis}
 .busca input::placeholder{color:#9a9a9a}
 .busca input:focus{border-color:var(--lar);outline:none}
-.busca svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--lar)}
-.menu-btn{display:none;height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--lar);background:transparent;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.busca svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--lar)}
+.menu-btn{display:none;flex:none;height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--lar);background:transparent;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.redes{display:flex;gap:6px;align-items:center}
+.redes a{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:#fff;text-decoration:none}
+.redes a:hover{color:var(--lar);background:#1f1f1f}
+.redes svg{width:22px;height:22px}
 .riscos{height:10px;background:repeating-linear-gradient(-60deg,var(--lar) 0 10px,transparent 10px 22px);opacity:.9}
-@media(max-width:860px){html{scroll-padding-top:20px}.menu-btn{display:inline-flex;align-items:center;gap:8px}.topo .in{gap:10px}.busca{order:3;flex-basis:100%}}
+@media(max-width:860px){
+  html{scroll-padding-top:20px}
+  .topo .in{gap:10px;padding:10px 14px}
+  .redes{margin-left:auto;gap:2px}
+  .linha2{order:3;flex-basis:100%}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px;padding:0 12px}
+  .linha2{gap:8px}
+  .busca input{padding:0 10px 0 40px}.busca svg{left:14px}
+  .busca input::placeholder{font-size:15px}
+}
 </style>
 <header class="topo"><div class="in">
-  <p class="marca">SOLTA AS <span>CAMISAS</span></p>
-  <button class="menu-btn" id="abrir" aria-controls="lado" aria-expanded="false">☰ Ligas e times</button>
-  <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Busque um time, seleção ou ano (ex.: Flamengo 2026)" aria-label="Buscar camisa" autocomplete="off"></label>
+  <a class="marca" id="inicio" href="#todas" aria-label="Camizzada, voltar ao início">CAMI<span>ZZ</span>ADA</a>
+  <div class="linha2">
+    <button class="menu-btn" id="abrir" aria-controls="lado" aria-expanded="false">☰ Filtros</button>
+    <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Time, seleção ou ano" aria-label="Buscar camisa" autocomplete="off"></label>
+  </div>
+  <nav class="redes" aria-label="Nossas redes" id="redes-topo"></nav>
 </div><div class="riscos"></div></header>
 
 <style>
 .corpo{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding:0 max(3vw,14px)}
-.lado{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto;padding:20px 4px 30px 0;scrollbar-width:thin}
+.lado{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;padding:20px 4px 30px 0;scrollbar-width:thin}
 .lado .tit{font-family:"Archivo Black",sans-serif;font-size:13px;color:var(--mute);margin:0 0 8px 10px;letter-spacing:.02em}
 .lado a{display:block;text-decoration:none;padding:7px 10px;border-radius:8px;font-size:15px;line-height:1.3}
 .lado a:hover{background:var(--line)}
@@ -62,20 +81,21 @@ html{scroll-padding-top:90px}
 .lado .geral{font-weight:600;color:var(--lar)}
 .lado .geral[aria-current=true]{color:#111}
 .lado .times{padding-left:8px}
+.lado .times a.zero{color:var(--mute)}
 .fundo{display:none}
 @media(max-width:860px){
   .corpo{grid-template-columns:minmax(0,1fr)}
-  .lado{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(86vw,330px);max-height:none;background:var(--card);padding:18px 14px 40px;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+  .lado{position:fixed;z-index:40;top:0;left:0;bottom:0;height:100%;width:min(86vw,330px);max-height:none;background:var(--card);padding:18px 14px calc(40px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 30px rgba(0,0,0,.35);-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .lado.on{transform:none}
-  .fundo.on{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5)}
+  .fundo.on{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);touch-action:none}
   .fechar{display:flex!important}
 }
 .fechar{display:none;justify-content:space-between;align-items:center;margin:0 0 12px 10px}
 .fechar button{width:44px;height:44px;border:0;border-radius:10px;background:var(--line);font-size:20px;cursor:pointer}
 </style>
 <div class="corpo">
-<aside class="lado" id="lado" aria-label="Ligas e times">
-  <div class="fechar"><span class="tit" style="margin:0">LIGAS E TIMES</span><button id="fechar" aria-label="Fechar">×</button></div>
+<aside class="lado" id="lado" aria-label="Filtros">
+  <div class="fechar"><span class="tit" style="margin:0">FILTROS</span><button id="fechar" aria-label="Fechar">×</button></div>
   <nav id="nav"></nav>
 </aside>
 <div class="fundo" id="fundo"></div>
@@ -103,6 +123,8 @@ main{padding:22px 0 50px}
 .fig.sem .foto{opacity:.45}.fig.sem .btn{background:#555;color:#fff}
 @media(max-width:600px){.fig .txt{padding:8px 9px 10px}.fig .nome{font-size:14px}.btn{font-size:13.5px}}
 .vazio{padding:50px 0;text-align:center;color:var(--mute)}
+.vazio.time{padding:40px 10px;font-size:16.5px;line-height:1.5}
+.vazio.time strong{color:var(--ink)}
 .pag{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:34px 0 6px}
 .pag button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 .pag button:hover:not(:disabled){border-color:var(--lar)}
@@ -113,8 +135,8 @@ main{padding:22px 0 50px}
 .sem-nada .corpo{grid-template-columns:minmax(0,1fr)}.sem-nada .lado,.sem-nada .menu-btn,.sem-nada .busca{display:none}
 .borrado .fig{pointer-events:none}.borrado .foto img{filter:blur(14px) saturate(1.1);transform:scale(1.15)}
 .borrado .nome{filter:blur(6px);user-select:none}.borrado .btn{filter:blur(3px)}
-.aviso{position:fixed;z-index:25;left:0;right:0;margin:0 auto;width:fit-content;bottom:max(18px,env(safe-area-inset-bottom));transform:translateY(160%);display:flex;align-items:center;gap:12px;max-width:min(94vw,520px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--preto);color:#fff;border:2px solid var(--lar);box-shadow:0 12px 34px -8px rgba(0,0,0,.55);font-size:14.5px;font-weight:600;line-height:1.3;transition:transform .3s ease}
-.aviso.on{transform:none}
+.aviso{visibility:hidden;position:fixed;z-index:25;left:0;right:0;margin:0 auto;width:fit-content;bottom:max(18px,env(safe-area-inset-bottom));transform:translateY(160%);display:flex;align-items:center;gap:12px;max-width:min(94vw,520px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--preto);color:#fff;border:2px solid var(--lar);box-shadow:0 12px 34px -8px rgba(0,0,0,.55);font-size:14.5px;font-weight:600;line-height:1.3;transition:transform .3s ease,visibility .3s}
+.aviso.on{transform:none;visibility:visible}
 .aviso span:not(.giro):not(.ponto){flex:1}
 .aviso .giro{width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid #444;border-top-color:var(--lar);animation:giro .9s linear infinite}
 .aviso .ponto{width:9px;height:9px;flex:none;border-radius:50%;background:var(--lar)}
@@ -123,11 +145,12 @@ main{padding:22px 0 50px}
 .aviso button:hover{background:var(--lar2)}
 .aviso .x{background:transparent;color:#aaa;padding:0 8px;font-size:18px}
 .aviso .x:hover{background:transparent;color:#fff}
-.tarja{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);width:min(92vw,760px);background:var(--lar);color:#111;text-align:center;padding:clamp(22px,4vw,38px) 24px;border-radius:16px;box-shadow:0 20px 60px -10px rgba(0,0,0,.55);font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(24px,4.4vw,44px);line-height:1.1;border:4px solid #111}
-.tarja small{display:block;margin-top:10px;font-family:Barlow,sans-serif;font-weight:600;font-size:clamp(14px,2vw,17px)}
+/* (17/12, usuario) catalogo vazio: so 4 camisas desfocadas e a tarja PRESA entre elas (nao acompanha a rolagem) */
+.vazio-box{position:relative;padding-top:8px}
+.tarja{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);width:min(96%,760px);background:var(--lar);color:#111;text-align:center;padding:clamp(20px,4vw,36px) 22px;border-radius:16px;box-shadow:0 20px 60px -10px rgba(0,0,0,.55);font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(22px,4.4vw,42px);line-height:1.1;border:4px solid #111}
 </style>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<main id="main" aria-live="polite"><p class="vazio">Carregando o cardápio…</p></main>
+<main id="main" aria-live="polite"><p class="vazio">Carregando o catálogo…</p></main>
 </div>
 
 <style>
@@ -147,65 +170,52 @@ main{padding:22px 0 50px}
 .faq summary:hover{color:var(--lar2)}
 .faq .r{padding:0 2px 16px;color:#d6d6d6;font-size:15.5px;line-height:1.55}
 .faq .r p{margin:0 0 8px}.faq .r p:last-child{margin:0}
-.faq .r ol{margin:0;padding-left:20px}.faq .r li{margin-bottom:4px}
-.aviso-legal{max-width:860px;margin:0 auto;width:100%;border-top:1px solid #2c2c2c;padding-top:18px;font-size:13.5px;color:#a9a9a9}
-.aviso-legal p{margin:0 0 6px}
+.siga{max-width:860px;margin:0 auto;width:100%;border-top:1px solid #2c2c2c;padding-top:22px;text-align:center}
+.siga h2{margin:0 0 12px;color:#fff;font-size:clamp(18px,2.4vw,22px);transform:skewX(-6deg)}
+.siga h2 span{color:var(--lar)}
+.siga .redes{justify-content:center;flex-wrap:wrap;gap:10px}
+.siga .redes a{width:auto;height:46px;padding:0 16px;gap:8px;display:inline-flex;border:2px solid #333;border-radius:999px;font-weight:700;font-size:15px}
+.siga .redes a:hover{border-color:var(--lar);background:transparent}
+.siga .marca{display:inline-block;margin-top:22px;font-size:20px}
 </style>
 <footer class="rodape"><div class="in">
 <section class="faq" id="duvidas" aria-labelledby="faq-t">
   <h2 id="faq-t">DÚVIDAS <span>FREQUENTES</span></h2>
   <p class="sub">Primeira vez por aqui? Em 2 minutos você entende como tudo funciona.</p>
 
-  <details><summary>O que é o Solta as Camisas?</summary><div class="r">
-    <p>Somos uma vitrine de camisas de futebol. A gente procura camisas de clubes e seleções à venda no <strong>Mercado Livre</strong>, confere cada uma e organiza tudo aqui por liga e por time, para você achar rápido.</p>
-    <p>Nós não vendemos nem entregamos nada: a compra é feita direto no Mercado Livre, com a sua conta de lá.</p>
+  <details><summary>O que é o Camizzada?</summary><div class="r">
+    <p>Somos uma vitrine virtual de camisas de futebol. Selecionamos fornecedores confiáveis, com qualidade comprovada e anos de experiência no mercado, e divulgamos links de compra de réplicas de camisas disponíveis no Mercado Livre.</p>
+    <p>Nós não vendemos nem entregamos nada: a compra é feita direto no Mercado Livre.</p>
   </div></details>
 
-  <details><summary>Como eu compro uma camisa?</summary><div class="r"><ol>
-    <li>Ache a camisa pela busca ou pelo menu de ligas e times.</li>
-    <li>Toque em <strong>“Ver anúncio”</strong>: abre o anúncio no Mercado Livre.</li>
-    <li>Lá, escolha o tamanho e confira o prazo de entrega e o valor final.</li>
-    <li>Compre normalmente pelo Mercado Livre, como qualquer outra compra.</li>
-  </ol></div></details>
-
-  <details><summary>Por que o anúncio no Mercado Livre tem outro título ou outras fotos?</summary><div class="r">
-    <p>Muitas lojas internacionais anunciam as camisas com títulos e fotos genéricos. Por isso a gente identifica cada uma e mostra aqui a foto da camisa, para você saber o que está escolhendo.</p>
-    <p>As fotos do nosso cardápio são de referência. Na hora da compra, valem o anúncio e as opções do Mercado Livre: tamanhos, variações, preço e prazo. Ficou com dúvida se é a camisa certa? Fale com a gente antes de comprar.</p>
+  <details><summary>Por que o Mercado Livre?</summary><div class="r">
+    <p>No Mercado Livre, sua compra é protegida pela <strong>Compra Garantida</strong>: se o produto não chegar ou vier diferente do anunciado, você pode pedir o reembolso, conforme as regras e os prazos do Mercado Livre.</p>
+    <p>Ele também faz parte do <strong>Remessa Conforme</strong>: os impostos de importação são pagos na hora da compra, sem cobranças surpresa depois.</p>
   </div></details>
 
-  <details><summary>As camisas são oficiais?</summary><div class="r">
-    <p>Não são produtos oficiais dos clubes. São réplicas de alto padrão, feitas para ficar o mais parecidas possível com o modelo original, com bom acabamento, bons materiais e atenção aos detalhes.</p>
-    <p>Elas vêm de fábricas e revendedores da China e são vendidas por lojas internacionais no Mercado Livre. A gente só divulga fornecedores que já conhecemos e acompanhamos.</p>
+  <details><summary>Por que os anúncios do Mercado Livre têm outros títulos e fotos?</summary><div class="r">
+    <p>É uma prática comum dos vendedores, para evitar que os anúncios sejam removidos com facilidade. No nosso site e nas nossas redes usamos outras fotos, mas fique atento na hora da compra: a foto que vale é a do anúncio do Mercado Livre. Confira se é mesmo a camisa que você quer.</p>
   </div></details>
 
   <details><summary>Como funcionam o pagamento e a entrega?</summary><div class="r">
-    <p>Tudo pelo Mercado Livre: você paga com as formas que ele oferece e acompanha a entrega em “Minhas compras”. O prazo aparece no anúncio antes de você comprar.</p>
-    <p>Como as lojas são internacionais, a entrega costuma demorar mais do que uma compra feita no Brasil.</p>
-  </div></details>
-
-  <details><summary>Vou pagar alguma taxa ou imposto quando chegar?</summary><div class="r">
-    <p>O Mercado Livre participa do programa <strong>Remessa Conforme</strong> da Receita Federal: os impostos de importação, quando houver, já aparecem e são pagos no fechamento da compra. Você vê o valor final antes de pagar, sem cobrança surpresa na entrega.</p>
-  </div></details>
-
-  <details><summary>E se a camisa não chegar, vier errada ou a loja sair do ar?</summary><div class="r">
-    <p>Sua compra é protegida pela <strong>Compra Garantida</strong> do Mercado Livre: se o produto não chegar ou vier diferente do anunciado, você pode pedir o reembolso, conforme as regras e os prazos do Mercado Livre. É só abrir uma reclamação em “Minhas compras”.</p>
-    <p>Se a loja sair do ar depois da sua compra, o pedido continua valendo e segue sendo acompanhado pelo Mercado Livre.</p>
+    <p>Tudo é feito pelo Mercado Livre: você paga com as formas que ele oferece e acompanha a entrega em “Minhas compras”.</p>
+    <p>Como as lojas são internacionais, a entrega costuma demorar mais do que a de uma compra feita no Brasil.</p>
   </div></details>
 
   <details><summary>Por que uma camisa sumiu ou o link mudou?</summary><div class="r">
-    <p>As lojas mudam os anúncios com frequência. Por isso a gente confere os links o dia inteiro: camisas entram e saem todos os dias, e um link que parou de funcionar sai do cardápio na hora. Se a camisa que você viu sumiu, ela pode voltar em breve.</p>
+    <p>As lojas mudam os anúncios com frequência. Por isso, estamos sempre conferindo os links e, quando um deixa de funcionar, ele sai do site. Assim, camisas entram e saem todos os dias. Fique de olho: uma camisa que sumiu pode voltar em breve.</p>
   </div></details>
 
-  <details><summary>Não achei a camisa que eu queria. E agora?</summary><div class="r">
-    <p>Chame a gente nas nossas redes e conte qual camisa você procura (time, modelo e ano). A gente procura e te manda o link, se encontrar.</p>
+  <details><summary>O que acontece com o meu pedido se a loja sair do ar?</summary><div class="r">
+    <p>Seu pedido segue normalmente. Quando uma loja sai do ar, ela só fica bloqueada para novas vendas. Os pedidos já feitos continuam em andamento, com envio, garantia e acompanhamento do próprio Mercado Livre.</p>
   </div></details>
 </section>
 
-<div class="aviso-legal">
-  <p><strong>Publicidade:</strong> os botões levam a anúncios do Mercado Livre por links de afiliado. Podemos receber comissão pelas compras, sem nenhum custo a mais para você.</p>
-  <p>A compra é feita direto no Mercado Livre: pagamento, entrega, impostos, trocas e garantia seguem as regras do Mercado Livre e da loja vendedora.</p>
-  <p>Fotos ilustrativas. Confira tamanhos e detalhes no anúncio antes de comprar.</p>
-</div>
+<section class="siga" aria-labelledby="siga-t">
+  <h2 id="siga-t">SIGA O <span>CAMIZZADA</span></h2>
+  <nav class="redes" aria-label="Nossas redes" id="redes-rodape"></nav>
+  <a class="marca" href="#todas" data-inicio aria-label="Camizzada, voltar ao início">CAMI<span>ZZ</span>ADA</a>
+</section>
 </div></footer>
 
 <script>
@@ -214,14 +224,33 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sem=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const slug=s=>sem(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-let D=[],ligas=[],sel={tipo:'todas'},q='',pag=1;
-const POR_PAG=24;          // (13/12) cardapio em paginas: no maximo 24 camisas por pagina
+// (17/12) a palavra "Camisa" sai do nome mostrado (os robos do WhatsApp/Telegram/Instagram usam o nome completo)
+const vis=n=>String(n).replace(/^\s*Camisa\s+/i,'');
+// (17/12, usuario) redes sociais: no topo (direita) e no rodape
+const REDES=[
+ ['Instagram','https://www.instagram.com/camizzada','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>'],
+ ['Grupo do WhatsApp','https://chat.whatsapp.com/DBEIqLfTOXVDmGVwvzGD1Y?s=cl&p=a&iam=2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.6 20.4l1.2-4.1A8.6 8.6 0 1 1 8 19.4z"/><path d="M9.2 8.4c.1 3.4 2.9 6.3 6.4 6.5l.9-1.5-1.9-1-.9.8a4.3 4.3 0 0 1-2.4-2.4l.8-.9-1-1.9z" fill="currentColor" stroke-width="1"/></svg>'],
+ ['Canal do Telegram','https://t.me/camizzada','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21.5 3.5 2.8 10.8l6 2.2 2.3 6.5 3.4-4.2 5 3.7z"/><path d="m8.8 13 12.7-9.5"/></svg>']];
+$('#redes-topo').innerHTML=REDES.map(([n,u,i])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(n)}" title="${esc(n)}">${i}</a>`).join('');
+$('#redes-rodape').innerHTML=REDES.map(([n,u,i])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i}<span>${esc(n)}</span></a>`).join('');
+
+let D=[],ligas=[],sel={tipo:'todas'},q='',pag=1,ORDEM=[],FIXOS=[],EUROPEIAS=new Set();
+const POR_PAG=24;          // (13/12) no maximo 24 camisas por pagina
+const PRIMEIRA=18;         // (17/12, usuario) a 1a pagina tem 3 linhas a menos (no celular: 9 linhas de 2)
+const MIN_TIME=4;          // (17/12, usuario) na 1a pagina so clubes com pelo menos 4 camisas
+function montarLigas(){
+  const m=new Map(ORDEM.map(g=>[g,new Set()]));
+  for(const c of D){if(!m.has(c.g))m.set(c.g,new Set());m.get(c.g).add(c.t)}
+  for(const [t,g] of FIXOS){if(!m.has(g))m.set(g,new Set());m.get(g).add(t)}
+  ligas=[...m].filter(([,s])=>s.size).map(([g,s])=>[g,[...s].sort((a,b)=>a.localeCompare(b,'pt'))]);
+}
+const qtd=t=>D.reduce((n,c)=>n+(c.t===t),0);
 function nav(){
   const cur=(t,v)=>sel.tipo===t&&(v===undefined||sel.v===v);
   let h=`<a href="#todas" class="todas" data-tipo="todas" aria-current="${cur('todas')}">Todas as camisas</a>`;
   for(const [g,times] of ligas){
     const sele=g==='Seleções',aberto=(sel.tipo==='liga'&&sel.v===g)||(sel.tipo==='time'&&times.includes(sel.v));
-    h+=`<details${aberto?' open':''}><summary>${esc(g)}</summary><a class="geral" href="#${slug(g)}" data-tipo="liga" data-v="${esc(g)}" aria-current="${cur('liga',g)}">${sele?'Todas':'Todos'}</a><div class="times">${times.map(t=>`<a href="#${slug(t)}" data-tipo="time" data-v="${esc(t)}" aria-current="${cur('time',t)}">${esc(t)}</a>`).join('')}</div></details>`;
+    h+=`<details${aberto?' open':''}><summary>${esc(g)}</summary><a class="geral" href="#${slug(g)}" data-tipo="liga" data-v="${esc(g)}" aria-current="${cur('liga',g)}">${sele?'Todas':'Todos'}</a><div class="times">${times.map(t=>`<a href="#${slug(t)}" data-tipo="time" data-v="${esc(t)}" aria-current="${cur('time',t)}"${qtd(t)?'':' class="zero"'}>${esc(t)}</a>`).join('')}</div></details>`;
   }
   $('#nav').innerHTML=h;
 }
@@ -229,20 +258,41 @@ function card(c){
   const tags=[c.k!=='Camisa'?`<span class="tag">${esc(c.k)}</span>`:'',c.r?'<span class="tag r">Retrô</span>':''].join('');
   const ok=!!c.l,href=ok?`href="${esc(c.l)}" target="_blank" rel="noopener sponsored"`:'';
   return `<article class="fig${ok?'':' sem'}"><a class="foto" ${href} tabindex="-1" aria-hidden="true"><img loading="lazy" src="${esc(c.f)}" alt=""></a><span class="tags">${tags}</span>
-<div class="txt"><p class="nome">${esc(c.n)}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>`:`<span class="btn">Peça na DM</span>`}</div></article>`;
+<div class="txt"><p class="nome">${esc(vis(c.n))}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>`:`<span class="btn">Peça na DM</span>`}</div></article>`;
+}
+// (17/12, usuario) 1a pagina: so clubes com 4+ camisas, sempre 1 brasileiro e 1 europeu, ate 6 por clube; muda 1x por dia
+function vitrine(){
+  const por=new Map();for(const c of D){if(c.g==='Seleções')continue;if(!por.has(c.t))por.set(c.t,[]);por.get(c.t).push(c)}
+  const dia=new Date().toISOString().slice(0,10),h=s=>{let x=7;for(const ch of dia+'|'+s)x=(Math.imul(x,31)+ch.charCodeAt(0))>>>0;return x};
+  const ok=[...por].filter(([,l])=>l.length>=MIN_TIME).sort((a,b)=>h(a[0])-h(b[0]));
+  const br=ok.find(([t])=>por.get(t)[0].g==='Clubes brasileiros'),eu=ok.find(([t])=>EUROPEIAS.has(por.get(t)[0].g));
+  const fila=[br,eu,...ok.filter(x=>x!==br&&x!==eu)].filter(Boolean),out=[];
+  for(const [,l] of fila){const resta=PRIMEIRA-out.length;if(resta<MIN_TIME)break;out.push(...l.slice(0,Math.min(6,l.length,resta)))}
+  return out;
 }
 function render(){
   const termos=sem(q).split(/\s+/).filter(Boolean);
-  let L=D,titulo='Todas as camisas',sub='Escolha uma liga ou um time, ou busque pelo nome.';
+  let L=D,titulo='Todas as camisas',sub='Escolha uma liga ou um time nos filtros, ou busque pelo nome.',P,total;
   if(termos.length){L=D.filter(c=>termos.every(w=>c._b.includes(w)));titulo=`Busca: “${q.trim()}”`;sub=''}
-  else if(sel.tipo==='liga'){L=D.filter(c=>c.g===sel.v);titulo=sel.v==='Seleções'?'Seleções':sel.v;sub=''}
+  else if(sel.tipo==='liga'){L=D.filter(c=>c.g===sel.v);titulo=sel.v;sub=''}
   else if(sel.tipo==='time'){L=D.filter(c=>c.t===sel.v);titulo=sel.v;sub=''}
-  const total=Math.max(1,Math.ceil(L.length/POR_PAG));pag=Math.min(Math.max(1,pag),total);
-  const P=L.slice((pag-1)*POR_PAG,pag*POR_PAG);
+  const V=(sel.tipo==='todas'&&!termos.length)?vitrine():[];
+  if(V.length){
+    const set=new Set(V),resto=D.filter(c=>!set.has(c));
+    total=1+Math.ceil(resto.length/POR_PAG);pag=Math.min(Math.max(1,pag),total);
+    P=pag===1?V:resto.slice((pag-2)*POR_PAG,(pag-1)*POR_PAG);
+  }else{
+    total=Math.max(1,Math.ceil(L.length/POR_PAG));pag=Math.min(Math.max(1,pag),total);
+    P=L.slice((pag-1)*POR_PAG,pag*POR_PAG);
+  }
   const grupos=new Map();for(const c of P){if(!grupos.has(c.t))grupos.set(c.t,[]);grupos.get(c.t).push(c)}
   const unico=sel.tipo==='time'&&!termos.length;
-  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(L.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')+paginacao(total)
-    :`<p class="vazio">${D.length?'Nenhuma camisa encontrada. Tente outro time, seleção ou ano.':esc(TARJA)}</p>`);
+  let vazio;
+  if(!D.length)vazio=`<p class="vazio">${esc(TARJA)}</p>`;
+  else if(unico)vazio=`<p class="vazio time">No momento estamos sem links atualizados de <strong>${esc(sel.v)}</strong>.<br>Os links são conferidos o dia todo: volte em breve!</p>`;
+  else if(termos.length)vazio='<p class="vazio">Nenhuma camisa encontrada. Tente outro time, seleção ou ano.</p>';
+  else vazio='<p class="vazio">No momento estamos sem links atualizados aqui. Volte em breve!</p>';
+  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(P.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')+paginacao(total):vazio);
   nav();
 }
 function paginacao(total){
@@ -257,11 +307,25 @@ function lerHash(){
   for(const [g,times] of ligas){if(slug(g)===h)return escolher('liga',g);const t=times.find(t=>slug(t)===h);if(t)return escolher('time',t)}
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-tipo]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));escolher(a.dataset.tipo,a.dataset.v)});
+// (17/12, usuario) tocar no CAMIZZADA volta ao inicio
+document.addEventListener('click',e=>{const a=e.target.closest('#inicio,[data-inicio]');if(!a)return;e.preventDefault();history.replaceState(null,'',location.pathname+location.search);escolher('todas')});
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;pag=1;render()},120)});
-const lado=$('#lado'),fundo=$('#fundo'),abrir=$('#abrir');
-function fecharMenu(){lado.classList.remove('on');fundo.classList.remove('on');abrir.setAttribute('aria-expanded','false')}
-abrir.addEventListener('click',()=>{lado.classList.add('on');fundo.classList.add('on');abrir.setAttribute('aria-expanded','true')});
+// placeholder: curto no celular (cabe sem cortar), mais completo no computador
+// escolhe o maior texto que CABE no campo (celulares estreitos de 320-360 px tambem)
+const ph=()=>{const i=$('#q'),cs=getComputedStyle(i),pcs=getComputedStyle(i,'::placeholder'),w=i.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2,cv=ph.c||(ph.c=document.createElement('canvas').getContext('2d'));cv.font=`${pcs.fontWeight||400} ${pcs.fontSize||cs.fontSize} ${cs.fontFamily}`;
+  i.placeholder=['Busque um time, seleção ou ano','Time, seleção ou ano','Time ou ano','Buscar'].find(t=>cv.measureText(t).width<=w)||'Buscar'};
+ph();addEventListener('resize',ph);document.fonts&&document.fonts.ready.then(ph);
+// (17/12, usuario) filtros abertos: o site atras fica PARADO e so a gaveta rola
+const lado=$('#lado'),fundo=$('#fundo'),abrir=$('#abrir');let travaY=0;
+function travar(on){
+  const b=document.body,r=document.documentElement;
+  if(on){travaY=scrollY;r.classList.add('trava');Object.assign(b.style,{position:'fixed',top:`-${travaY}px`,left:'0',right:'0',width:'100%'})}
+  else if(r.classList.contains('trava')){r.classList.remove('trava');Object.assign(b.style,{position:'',top:'',left:'',right:'',width:''});window.scrollTo(0,travaY)}
+}
+function fecharMenu(){if(!lado.classList.contains('on'))return;lado.classList.remove('on');fundo.classList.remove('on');abrir.setAttribute('aria-expanded','false');travar(false)}
+abrir.addEventListener('click',()=>{lado.classList.add('on');fundo.classList.add('on');abrir.setAttribute('aria-expanded','true');travar(true);lado.scrollTop=0});
 $('#fechar').addEventListener('click',fecharMenu);fundo.addEventListener('click',fecharMenu);
+fundo.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenu()});
 window.addEventListener('hashchange',lerHash);
 // (11/12) no celular o topo acompanha a rolagem: rolando para baixo ele sai junto com o dedo; para cima, volta
@@ -270,21 +334,20 @@ addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-ultY;ultY=y;
   if(!estreito.matches||lado.classList.contains('on')){if(desl){desl=0;topo.style.transform=''}return}
   const h=topo.offsetHeight;desl=Math.min(h,Math.max(0,desl+d));if(y<=0)desl=0;
   topo.style.transform=desl?`translateY(${-desl}px)`:''},{passive:true});
-estreito.addEventListener('change',()=>{desl=0;topo.style.transform=''});
+estreito.addEventListener('change',()=>{desl=0;topo.style.transform='';if(!estreito.matches)fecharMenu()});
 function vazioComFundo(d){
-  const F=d.fundo||[];document.body.classList.add('sem-nada');
-  $('#main').innerHTML=`<div class="grade borrado" style="padding-top:8px" aria-hidden="true">${F.map(c=>`<article class="fig"><span class="foto"><img src="${esc(c.f)}" alt=""></span><div class="txt"><p class="nome">${esc(c.n)}</p><span class="btn">Ver anúncio ↗</span></div></article>`).join('')}</div>`;
-  document.body.insertAdjacentHTML('beforeend',`<div class="tarja" role="status">${esc(d.tarja||'Links sendo atualizados, voltamos em breve!')}</div>`);
+  const F=(d.fundo||[]).slice(0,4);document.body.classList.add('sem-nada');
+  $('#main').innerHTML=`<div class="vazio-box"><div class="grade borrado" aria-hidden="true">${F.map(c=>`<article class="fig"><span class="foto"><img src="${esc(c.f)}" alt=""></span><div class="txt"><p class="nome">${esc(vis(c.n))}</p><span class="btn">Ver anúncio ↗</span></div></article>`).join('')}</div><div class="tarja" role="status">${esc(d.tarja||'Links sendo atualizados, voltamos em breve!')}</div></div>`;
 }
 let TARJA='Links sendo atualizados, voltamos em breve!';
-// (13/12) AVISO DE ATUALIZACAO: de 2 em 2 min confere se o cardapio mudou (camisas, links ou fotos). Mudou -> "Cardapio
+// (13/12) AVISO DE ATUALIZACAO: de 2 em 2 min confere se o catalogo mudou (camisas, links ou fotos). Mudou -> "Catalogo
 // atualizado" com botao para recarregar. Loja em retomada (dados.atualizando) -> "Atualizando os links..." ate terminar.
 const assin=d=>(d.camisas||[]).map(c=>c.n+'|'+c.l+'|'+c.f).sort().join('\n')+'#'+(d.tarja||'');
 let ASS=null,estAviso='',fechado='';
 function aviso(tipo){
   if(tipo===estAviso||tipo===fechado)return;estAviso=tipo;const a=$('#aviso');
   if(tipo==='atualizando')a.innerHTML='<span class="giro" aria-hidden="true"></span><span>Atualizando os links… avisamos ao terminar.</span><button class="x" aria-label="Fechar aviso">×</button>';
-  else if(tipo==='novo')a.innerHTML='<span class="ponto" aria-hidden="true"></span><span>Cardápio atualizado</span><button class="ok">Atualizar</button><button class="x" aria-label="Fechar aviso">×</button>';
+  else if(tipo==='novo')a.innerHTML='<span class="ponto" aria-hidden="true"></span><span>Catálogo atualizado</span><button class="ok">Atualizar</button><button class="x" aria-label="Fechar aviso">×</button>';
   a.classList.toggle('on',!!tipo);
 }
 $('#aviso').addEventListener('click',e=>{if(e.target.closest('.ok'))location.reload();else if(e.target.closest('.x')){fechado=estAviso;estAviso='';$('#aviso').classList.remove('on')}});
@@ -298,12 +361,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferir()
 fetch('dados.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   ASS=assin(d);if(d.atualizando)aviso('atualizando');
   if(d.tarja)TARJA=d.tarja;
+  ORDEM=d.ligas||[];FIXOS=d.fixos||[];EUROPEIAS=new Set(d.europeias||[]);
   D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));
-  const m=new Map();for(const c of D){if(!m.has(c.g))m.set(c.g,[]);if(!m.get(c.g).includes(c.t))m.get(c.g).push(c.t)}
-  ligas=[...m].map(([g,t])=>[g,t.sort((a,b)=>a.localeCompare(b,'pt'))]);
+  montarLigas();
   if(!D.length&&(d.fundo||[]).length){vazioComFundo(d);return}
   lerHash();if(!location.hash)render();
-}).catch(()=>{$('#main').innerHTML='<p class="vazio">Não foi possível carregar o cardápio agora. Tente de novo em instantes.</p>'});
+}).catch(()=>{$('#main').innerHTML='<p class="vazio">Não foi possível carregar o catálogo agora. Tente de novo em instantes.</p>'});
 }
 </script>
 </body>
