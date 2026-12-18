@@ -25,6 +25,8 @@ html{scroll-padding-top:90px}
 html.trava,html.trava body{overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- (18/12, usuario) contador de cliques: Umami Cloud (gratis, sem cookies). So conta no site publicado (data-domains) -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="85a7b3e4-b8ec-4574-86e6-406d5d9de125" data-domains="soltapromo.github.io"></script>
 </head>
 <body>
 
@@ -310,7 +312,17 @@ function lerHash(){
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-tipo]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));escolher(a.dataset.tipo,a.dataset.v)});
 // (17/12, usuario) tocar no CAMIZZADA volta ao inicio
 document.addEventListener('click',e=>{const a=e.target.closest('#inicio,[data-inicio]');if(!a)return;e.preventDefault();history.replaceState(null,'',location.pathname+location.search);escolher('todas')});
-let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;pag=1;render()},120)});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;pag=1;render()},120);contarBusca(e.target.value)});
+// (18/12, usuario) CONTADOR (Umami): clique em cada camisa ("Ver anuncio" ou foto), em cada time/liga do filtro e as
+// buscas digitadas. Se o Umami estiver bloqueado (ad-block), nada quebra: so nao conta.
+const contar=(ev,dados)=>{try{window.umami&&umami.track(ev,dados)}catch(_){}};
+let LINKS=new Map();
+$('#main').addEventListener('click',e=>{const a=e.target.closest('.fig a[href]');if(!a)return;const c=LINKS.get(a.getAttribute('href'));if(!c)return;
+  contar('camisa',{camisa:vis(c.n),time:c.t,liga:c.g,onde:a.classList.contains('btn')?'botao':'foto',filtro:sel.tipo==='todas'?(q?'busca':'todas'):sel.v,pagina:pag})});
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-tipo]');if(!a)return;
+  contar('filtro',{tipo:a.dataset.tipo,valor:a.dataset.v||'Todas as camisas',camisas:a.dataset.v&&a.dataset.tipo==='time'?qtd(a.dataset.v):undefined})});
+let tmB,ultB='';function contarBusca(v){clearTimeout(tmB);tmB=setTimeout(()=>{const t=sem(v).trim();if(t.length<3||t===ultB)return;ultB=t;
+  contar('busca',{termo:t.slice(0,60),achou:D.filter(c=>t.split(/\s+/).every(w=>c._b.includes(w))).length})},2000)}
 // placeholder: curto no celular (cabe sem cortar), mais completo no computador
 // escolhe o maior texto que CABE no campo (celulares estreitos de 320-360 px tambem)
 const ph=()=>{const i=$('#q'),cs=getComputedStyle(i),pcs=getComputedStyle(i,'::placeholder'),w=i.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2,cv=ph.c||(ph.c=document.createElement('canvas').getContext('2d'));cv.font=`${pcs.fontWeight||400} ${pcs.fontSize||cs.fontSize} ${cs.fontFamily}`;
@@ -374,7 +386,7 @@ fetch('dados.json',{cache:'no-cache'}).then(r=>Promise.all([r.json(),agoraServ(r
   ASS=assin(d);PARADO=parado(d,agora);if(d.atualizando)aviso('atualizando');
   if(d.tarja)TARJA=d.tarja;
   ORDEM=d.ligas||[];FIXOS=d.fixos||[];EUROPEIAS=new Set(d.europeias||[]);
-  D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));
+  D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));LINKS=new Map(D.filter(c=>c.l).map(c=>[c.l,c]));
   montarLigas();
   if(PARADO){vazioComFundo({...d,tarja:TARJA_PARADO(d)});return}
   if(!D.length&&(d.fundo||[]).length){vazioComFundo(d);return}
