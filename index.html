@@ -271,6 +271,7 @@ function vitrine(){
   return out;
 }
 function render(){
+  if(PARADO)return;
   const termos=sem(q).split(/\s+/).filter(Boolean);
   let L=D,titulo='Todas as camisas',sub='Escolha uma liga ou um time nos filtros, ou busque pelo nome.',P,total;
   if(termos.length){L=D.filter(c=>termos.every(w=>c._b.includes(w)));titulo=`Busca: “${q.trim()}”`;sub=''}
@@ -336,10 +337,11 @@ addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-ultY;ultY=y;
   topo.style.transform=desl?`translateY(${-desl}px)`:''},{passive:true});
 estreito.addEventListener('change',()=>{desl=0;topo.style.transform='';if(!estreito.matches)fecharMenu()});
 function vazioComFundo(d){
-  const F=(d.fundo||[]).slice(0,4);document.body.classList.add('sem-nada');
+  const F=((d.fundo||[]).length?d.fundo:(d.camisas||[]).filter(c=>c.f)).slice(0,4);document.body.classList.add('sem-nada');
   $('#main').innerHTML=`<div class="vazio-box"><div class="grade borrado" aria-hidden="true">${F.map(c=>`<article class="fig"><span class="foto"><img src="${esc(c.f)}" alt=""></span><div class="txt"><p class="nome">${esc(vis(c.n))}</p><span class="btn">Ver anúncio ↗</span></div></article>`).join('')}</div><div class="tarja" role="status">${esc(d.tarja||'Links sendo atualizados, voltamos em breve!')}</div></div>`;
 }
 let TARJA='Links sendo atualizados, voltamos em breve!';
+const TARJA_PARADO=d=>(d.tarja&&!(d.camisas||[]).length)?d.tarja:'Links sendo atualizados, voltamos em breve!';
 // (13/12) AVISO DE ATUALIZACAO: de 2 em 2 min confere se o catalogo mudou (camisas, links ou fotos). Mudou -> "Catalogo
 // atualizado" com botao para recarregar. Loja em retomada (dados.atualizando) -> "Atualizando os links..." ate terminar.
 const assin=d=>(d.camisas||[]).map(c=>c.n+'|'+c.l+'|'+c.f).sort().join('\n')+'#'+(d.tarja||'');
@@ -351,19 +353,30 @@ function aviso(tipo){
   a.classList.toggle('on',!!tipo);
 }
 $('#aviso').addEventListener('click',e=>{if(e.target.closest('.ok'))location.reload();else if(e.target.closest('.x')){fechado=estAviso;estAviso='';$('#aviso').classList.remove('on')}});
-function conferir(){fetch('dados.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+// (18/12, usuario) CATALOGO PARADO: se o PC da operacao ficar 3 h sem atualizar o site (sem luz/internet), ninguem
+// confere os links; o proprio site mostra a tarja. As horas das 2h as 6h (Brasilia) nao contam. Hora do servidor
+// (cabecalho Date), para nao depender do relogio do celular do cliente.
+const PARADO_H=3;let PARADO=false;
+function horasContadas(t0,t1){if(t1-t0>48*36e5)return 99;let m=0;
+  for(let t=t0;t<t1;t+=6e4){const h=new Date(t-3*36e5).getUTCHours();if(h<2||h>=6)m++}return m/60}
+function agoraServ(r){const x=Date.parse(r.headers.get('date')||'');return isNaN(x)?Date.now():x}
+const parado=(d,agora)=>!!d.ts&&horasContadas(d.ts*1000,agora)>=PARADO_H;
+function conferir(){fetch('dados.json',{cache:'no-cache'}).then(r=>Promise.all([r.json(),agoraServ(r)])).then(([d,agora])=>{
+  if(parado(d,agora)){if(!PARADO){PARADO=true;vazioComFundo({...d,tarja:TARJA_PARADO(d)})}return}
+  if(PARADO)return aviso('novo');
   if(d.atualizando)return aviso('atualizando');
   if(ASS!==null&&assin(d)!==ASS)return aviso('novo');
   if(estAviso==='atualizando')aviso('');
 }).catch(()=>{})}
 setInterval(()=>{if(!document.hidden)conferir()},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferir()});
-fetch('dados.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  ASS=assin(d);if(d.atualizando)aviso('atualizando');
+fetch('dados.json',{cache:'no-cache'}).then(r=>Promise.all([r.json(),agoraServ(r)])).then(([d,agora])=>{
+  ASS=assin(d);PARADO=parado(d,agora);if(d.atualizando)aviso('atualizando');
   if(d.tarja)TARJA=d.tarja;
   ORDEM=d.ligas||[];FIXOS=d.fixos||[];EUROPEIAS=new Set(d.europeias||[]);
   D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));
   montarLigas();
+  if(PARADO){vazioComFundo({...d,tarja:TARJA_PARADO(d)});return}
   if(!D.length&&(d.fundo||[]).length){vazioComFundo(d);return}
   lerHash();if(!location.hash)render();
 }).catch(()=>{$('#main').innerHTML='<p class="vazio">Não foi possível carregar o catálogo agora. Tente de novo em instantes.</p>'});
