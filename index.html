@@ -97,6 +97,8 @@ html.trava,html.trava body{overflow:hidden;overscroll-behavior:none}
 }
 .fechar{display:none;justify-content:space-between;align-items:center;margin:0 0 12px 10px}
 .fechar button{width:44px;height:44px;border:0;border-radius:10px;background:var(--line);font-size:20px;cursor:pointer}
+.lado .retro{font-weight:700;border-top:1px solid var(--line);border-radius:0;display:flex;align-items:center;min-height:46px}
+.lado .retro[aria-current=true]{border-radius:10px;border-top-color:transparent}
 </style>
 <div class="corpo">
 <aside class="lado" id="lado" aria-label="Filtros">
@@ -251,6 +253,10 @@ function montarLigas(){
   for(const [t,g] of FIXOS){if(!m.has(g))m.set(g,new Set());m.get(g).add(t)}
   ligas=[...m].filter(([,s])=>s.size).map(([g,s])=>[g,[...s].sort((a,b)=>a.localeCompare(b,'pt'))]);
 }
+// (23/12, usuario) RETRO = temporada que comeca em RETRO_ATE ou antes (2019/20 entra, 2020/21 nao). Sem ano no nome, vale a marcacao do banco.
+// Uma regra so para a etiqueta, o filtro e a busca (antes Santos 2012 ficava sem etiqueta e a Bayern 2024/25 com).
+const RETRO_ATE=2019;
+const ehRetro=c=>{const m=/^(\d{4})/.exec(c.a||'');return m?(+m[1]<=RETRO_ATE?1:0):(c.r?1:0)};
 const qtd=t=>D.reduce((n,c)=>n+(c.t===t),0);
 function nav(){
   const cur=(t,v)=>sel.tipo===t&&(v===undefined||sel.v===v);
@@ -259,6 +265,8 @@ function nav(){
     const sele=g==='Seleções',aberto=(sel.tipo==='liga'&&sel.v===g)||(sel.tipo==='time'&&times.includes(sel.v));
     h+=`<details${aberto?' open':''}><summary>${esc(g)}</summary><a class="geral" href="#${slug(g)}" data-tipo="liga" data-v="${esc(g)}" aria-current="${cur('liga',g)}">${sele?'Todas':'Todos'}</a><div class="times">${times.map(t=>`<a href="#${slug(t)}" data-tipo="time" data-v="${esc(t)}" aria-current="${cur('time',t)}"${qtd(t)?'':' class="zero"'}>${esc(t)}</a>`).join('')}</div></details>`;
   }
+  // (23/12, usuario) ultimo filtro: todas as retros juntas
+  h+=`<a href="#retro" class="retro" data-tipo="retro" data-v="Retrô" aria-current="${cur('retro')}">Retrô</a>`;
   $('#nav').innerHTML=h;
 }
 function card(c){
@@ -283,6 +291,7 @@ function render(){
   let L=D,titulo='Todas as camisas',sub='Escolha uma liga ou um time nos filtros, ou busque pelo nome.',P,total;
   if(termos.length){L=D.filter(c=>termos.every(w=>c._b.includes(w)));titulo=`Busca: “${q.trim()}”`;sub=''}
   else if(sel.tipo==='liga'){L=D.filter(c=>c.g===sel.v);titulo=sel.v;sub=''}
+  else if(sel.tipo==='retro'){L=D.filter(c=>c.r);titulo='Retrô';sub=''}
   else if(sel.tipo==='time'){L=D.filter(c=>c.t===sel.v);titulo=sel.v;sub=''}
   const V=(sel.tipo==='todas'&&!termos.length)?vitrine():[];
   if(V.length){
@@ -293,14 +302,15 @@ function render(){
     total=Math.max(1,Math.ceil(L.length/POR_PAG));pag=Math.min(Math.max(1,pag),total);
     P=L.slice((pag-1)*POR_PAG,pag*POR_PAG);
   }
-  const grupos=new Map();for(const c of P){if(!grupos.has(c.t))grupos.set(c.t,[]);grupos.get(c.t).push(c)}
+  const grupos=new Map();const junto=sel.tipo==='retro'&&!termos.length;   // retro: uma grade so (quase sempre 1 por time)
+  for(const c of P){const k=junto?'retro':c.t;if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(c)}
   const unico=sel.tipo==='time'&&!termos.length;
   let vazio;
   if(!D.length)vazio=`<p class="vazio">${esc(TARJA)}</p>`;
   else if(unico)vazio=`<p class="vazio time">No momento estamos sem links atualizados de <strong>${esc(sel.v)}</strong>.<br>Os links são conferidos o dia todo: volte em breve!</p>`;
   else if(termos.length)vazio='<p class="vazio">Nenhuma camisa encontrada. Tente outro time, seleção ou ano.</p>';
   else vazio='<p class="vazio">No momento estamos sem links atualizados aqui. Volte em breve!</p>';
-  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(P.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')+paginacao(total):vazio);
+  $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(P.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico||junto?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')+paginacao(total):vazio);
   nav();
 }
 function paginacao(total){
@@ -312,6 +322,7 @@ $('#main').addEventListener('click',e=>{const b=e.target.closest('.pag button[da
 function escolher(tipo,v){sel={tipo,v};q='';pag=1;$('#q').value='';render();fecharMenu();window.scrollTo({top:0})}
 function lerHash(){
   const h=decodeURIComponent(location.hash.slice(1));if(!h||h==='todas')return escolher('todas');
+  if(h==='retro')return escolher('retro','Retrô');
   for(const [g,times] of ligas){if(slug(g)===h)return escolher('liga',g);const t=times.find(t=>slug(t)===h);if(t)return escolher('time',t)}
 }
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-tipo]');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));escolher(a.dataset.tipo,a.dataset.v)});
@@ -391,7 +402,7 @@ fetch('dados.json',{cache:'no-cache'}).then(r=>Promise.all([r.json(),agoraServ(r
   ASS=assin(d);PARADO=parado(d,agora);if(d.atualizando)aviso('atualizando');
   if(d.tarja)TARJA=d.tarja;
   ORDEM=d.ligas||[];FIXOS=d.fixos||[];EUROPEIAS=new Set(d.europeias||[]);
-  D=d.camisas.map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));LINKS=new Map(D.filter(c=>c.l).map(c=>[c.l,c]));
+  D=d.camisas.map(c=>({...c,r:ehRetro(c)})).map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));LINKS=new Map(D.filter(c=>c.l).map(c=>[c.l,c]));
   montarLigas();
   if(PARADO){vazioComFundo({...d,tarja:TARJA_PARADO(d)});return}
   if(!D.length&&(d.fundo||[]).length){vazioComFundo(d);return}
