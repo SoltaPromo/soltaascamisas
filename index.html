@@ -259,7 +259,7 @@ const slug=s=>sem(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // (17/12) a palavra "Camisa" sai do nome mostrado (os robos do WhatsApp/Telegram/Instagram usam o nome completo)
 // (23/12, usuario) opcao do anuncio: "3-" aparece como "3"
 const opc=v=>String(v).replace(/[\s\-–—]+$/,'')||String(v);
-// (23/12, usuario) no card so o NUMERO da opcao ("4-j0-g0" -> "4"); sem numero no comeco ("Preto", "25/26"), o texto. A telinha mostra o texto do ML.
+// (23/12, usuario) no card so o NUMERO da opcao ("4-j0-g0" -> "4"); sem numero no comeco ("Preto", "25/26"), o texto. Na telinha tambem (22h54).
 const opcNum=v=>(/^\s*(\d{1,2})(?![\d/])/.exec(v)||[])[1]||opc(v);
 // (23/12) d.opcoes = camisas que precisam da telinha. Vem separadas para os robos (WhatsApp/Telegram/Instagram) nao as postarem;
 // aqui entram na posicao certa (o.i) da lista
@@ -314,13 +314,13 @@ function card(c){
 // (23/12, usuario) c.tm = tamanhos: o anuncio abre marcado em "Imagem de capa - Nao selecione" e a camisa esta nos tamanhos.
 function telinha(c){
   const tm=c.tm&&!c.v;
-  const op=c.v?`<span class="op">${esc(opc(c.v))}</span>`:'';
+  const op=c.v?`<span class="op">OPÇÃO ${esc(opcNum(c.v))}</span>`:'';
   $('#esc').innerHTML=`<div class="dentro"><button type="button" class="x" aria-label="Fechar">×</button><h2 id="esc-t">${c.v?'Escolha a opção certa no anúncio':tm?'Escolha o seu tamanho no anúncio':'Atenção à foto do anúncio'}</h2>
 <div class="par"><figure><img src="${esc(c.f)}" alt=""><figcaption>${esc(vis(c.n))}</figcaption></figure>${c.vf?`<figure class="alvo"><img src="${esc(c.vf)}" alt=""><figcaption>Como ela aparece no anúncio</figcaption></figure>`:''}</div>
 <ol><li><i>1</i>${c.vp?`<img src="${esc(c.vp)}" alt="">`:''}<span>${c.vp?'Abre com <strong>esta foto</strong>, é&nbsp;normal.<br>':''}Toque em <strong>Ir para produto</strong></span></li>
 <li><i>2</i><span>${c.v?`Em <b class="nt">Cor</b>, escolha ${op}`:tm?`Em <b class="nt">Cor</b>, escolha <strong>um tamanho</strong> para a camisa aparecer<br><span class="op">${c.tm.map(t=>esc(t).replace(/ /g,'&nbsp;').replace(/-/g,'&#8209;')).join('&nbsp;· ')}</span>`:`A camisa está na <strong>${+c.p}ª&nbsp;foto</strong>${c.vd?' <b class="nt">(Não troque a cor)</b>':''}`}</span></li></ol>
 <a class="btn" href="${esc(c.l)}" target="_blank" rel="noopener sponsored">Entendi, ir para o anúncio ↗</a>
-${c.v?`<p class="nota">Antes de pagar, confira se a opção marcada é <b>${esc(opc(c.v))}</b>.</p>`:''}</div>`;
+${c.v?`<p class="nota">Antes de pagar, confira se marcou a <b>OPÇÃO ${esc(opcNum(c.v))}</b>.</p>`:''}</div>`;
   $('#esc').showModal();$('#esc').scrollTop=0;
 }
 const dadosClique=(c,onde)=>({camisa:vis(c.n),time:c.t,liga:c.g,onde,filtro:sel.tipo==='todas'?(q?'busca':'todas'):sel.v,pagina:pag});
