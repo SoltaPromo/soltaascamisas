@@ -169,6 +169,15 @@ html:has(.esc[open]){overflow:hidden}
 .pag button[aria-current=page]{background:var(--lar);border-color:var(--lar);color:#111}
 .pag button:disabled{opacity:.4;cursor:default}
 .pag .ret{padding:0 4px;color:var(--mute)}
+.pag .nums{display:flex;align-items:center;justify-content:center;gap:6px}
+@media(max-width:600px){
+  .pag{flex-wrap:nowrap;justify-content:space-between;gap:8px;margin:26px 0 4px}
+  .pag .nums{flex:1;gap:4px}
+  .pag button{min-width:42px;height:46px;padding:0 6px;border-color:transparent;background:transparent;font-size:16px}
+  .pag button.seta{flex:none;width:50px;padding:0 0 3px;border-color:var(--line);background:var(--card);font-size:26px;line-height:1}
+  .pag .seta span,.pag-info{display:none}
+  .pag button.seta:disabled{opacity:.3}
+}
 .pag-info{text-align:center;color:var(--mute);font-size:14px;margin:0}
 .sem-nada .corpo{grid-template-columns:minmax(0,1fr)}.sem-nada .lado,.sem-nada .menu-btn,.sem-nada .busca{display:none}
 .borrado .fig{pointer-events:none}.borrado .foto img{filter:blur(14px) saturate(1.1);transform:scale(1.15)}
@@ -211,11 +220,10 @@ html:has(.esc[open]){overflow:hidden}
 .faq .r p{margin:0 0 8px}.faq .r p:last-child{margin:0}
 .siga{max-width:860px;margin:0 auto;width:100%;border-top:1px solid #2c2c2c;padding-top:22px;text-align:center}
 .siga h2{margin:0 0 12px;color:#fff;font-size:clamp(18px,2.4vw,22px);transform:skewX(-6deg)}
-.siga h2 span{color:var(--lar)}
+.siga h2{display:flex;align-items:center;justify-content:center;gap:.42em}.siga h2 .lg span{color:var(--lar)}.siga h2 img{width:7.1em;height:auto;display:block}
 .siga .redes{justify-content:center;flex-wrap:wrap;gap:10px}
 .siga .redes a{width:auto;height:46px;padding:0 16px;gap:8px;display:inline-flex;border:2px solid #333;border-radius:999px;font-weight:700;font-size:15px}
 .siga .redes a:hover{border-color:var(--lar);background:transparent}
-.siga .marca{display:inline-block;margin-top:22px;font-size:20px}
 </style>
 <link rel="stylesheet" href="assets/camizzada/tema.css">
 <footer class="rodape"><div class="in">
@@ -252,9 +260,8 @@ html:has(.esc[open]){overflow:hidden}
 </section>
 
 <section class="siga" aria-labelledby="siga-t">
-  <h2 id="siga-t">SIGA O <span>CAMIZZADA</span></h2>
+  <h2 id="siga-t">SIGA O <span class="lg"><img class="cz-inv" src="assets/camizzada/Camizzada-Fundo-escuro.svg" width="2054" height="245" alt="Camizzada"></span></h2>
   <nav class="redes" aria-label="Nossas redes" id="redes-rodape"></nav>
-  <a class="marca" href="#todas" data-inicio aria-label="Camizzada, voltar ao início"><img class="cz-inv" src="assets/camizzada/Camizzada-Fundo-escuro.svg" width="2054" height="245" alt="Camizzada"></a>
 </section>
 </div></footer>
 
@@ -329,8 +336,7 @@ function telinha(c){
 <div class="par"><figure><img src="${esc(c.f)}" alt=""><figcaption>${esc(vis(c.n))}</figcaption></figure>${c.vf?`<figure class="alvo"><img src="${esc(c.vf)}" alt=""><figcaption>Como ela aparece no anúncio</figcaption></figure>`:''}</div>
 <ol><li><i>1</i>${c.vp?`<img src="${esc(c.vp)}" alt="">`:''}<span>${c.vp?'Abre com <strong>esta foto</strong>, é&nbsp;normal.<br>':''}Toque em <strong>Ir para produto</strong></span></li>
 <li><i>2</i><span>${c.v?`Em <b class="nt">Cor</b>, escolha ${op}`:tm?`Em <b class="nt">Cor</b>, escolha <strong>um tamanho</strong> para a camisa aparecer<br><span class="op">${c.tm.map(t=>esc(t).replace(/ /g,'&nbsp;').replace(/-/g,'&#8209;')).join('&nbsp;· ')}</span>`:`A camisa está na <strong>${+c.p}ª&nbsp;foto</strong>${c.vd?' <b class="nt">(Não troque a cor)</b>':''}`}</span></li></ol>
-<a class="btn" href="${esc(c.l)}" target="_blank" rel="noopener sponsored">Entendi, ir para o anúncio ↗</a>
-${c.v?`<p class="nota">Antes de pagar, confira se marcou a <b>OPÇÃO ${esc(opcNum(c.v))}</b>.</p>`:''}</div>`;
+<a class="btn" href="${esc(c.l)}" target="_blank" rel="noopener sponsored">Entendi, ir para o anúncio ↗</a></div>`;
   $('#esc').showModal();$('#esc').scrollTop=0;
 }
 // (24/12, usuario) AVISO DE ERRO: 4 motivos prontos, sem texto livre e sem contato (nada da pessoa). Vai pelo contador (evento telinha,
@@ -392,10 +398,14 @@ function render(){
   $('#main').innerHTML=`<div class="cab"><h1>${esc(titulo)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>`+(P.length?[...grupos].map(([t,l])=>`<section class="pagina" id="t-${slug(t)}">${unico||junto?'':`<h2>${esc(t)}</h2>`}<div class="grade">${l.map(card).join('')}</div></section>`).join('')+paginacao(total):vazio);
   nav();
 }
+// (24/12, usuario) celular: tudo em UMA linha, setas nas pontas e no maximo 5 posicoes no meio (cabe em 320 px)
+const celular=matchMedia('(max-width:600px)');celular.addEventListener('change',()=>render());
 function paginacao(total){
   if(total<2)return '';
-  const nums=[];for(let i=1;i<=total;i++){if(i===1||i===total||Math.abs(i-pag)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}
-  return `<nav class="pag" aria-label="Páginas"><button data-p="${pag-1}" ${pag===1?'disabled':''} aria-label="Página anterior">‹ Anterior</button>${nums.map(n=>n==='…'?'<span class="ret">…</span>':`<button data-p="${n}" ${n===pag?'aria-current="page"':''} aria-label="Página ${n}">${n}</button>`).join('')}<button data-p="${pag+1}" ${pag===total?'disabled':''} aria-label="Próxima página">Próxima ›</button></nav><p class="pag-info">Página ${pag} de ${total}</p>`;
+  const perto=celular.matches&&pag>1&&pag<total?0:1,v=[...new Set([1,total,...[...Array(total)].map((_,i)=>i+1).filter(i=>Math.abs(i-pag)<=perto)])].sort((a,b)=>a-b);
+  const nums=[];v.forEach((n,k)=>{const falta=n-(v[k-1]??n-1)-1;if(falta===1)nums.push(n-1);else if(falta>1)nums.push('…');nums.push(n)});
+  const seta=(p,fim,rot,a,b)=>`<button class="seta" data-p="${p}" ${fim?'disabled':''} aria-label="${rot}">${a}</button>`;
+  return `<nav class="pag" aria-label="Páginas">${seta(pag-1,pag===1,'Página anterior','‹<span> Anterior</span>')}<div class="nums">${nums.map(n=>n==='…'?'<span class="ret">…</span>':`<button data-p="${n}" ${n===pag?'aria-current="page"':''} aria-label="Página ${n}">${n}</button>`).join('')}</div>${seta(pag+1,pag===total,'Próxima página','<span>Próxima </span>›')}</nav><p class="pag-info">Página ${pag} de ${total}</p>`;
 }
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.pag button[data-p]');if(!b||b.disabled)return;pag=+b.dataset.p;render();$('#main').scrollIntoView({block:'start'})});
 function escolher(tipo,v){sel={tipo,v};q='';pag=1;$('#q').value='';render();fecharMenu();window.scrollTo({top:0})}
