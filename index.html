@@ -319,7 +319,7 @@ function montarLigas(){
 // (23/12, usuario) RETRO = temporada que comeca em RETRO_ATE ou antes (2019/20 entra, 2020/21 nao). Sem ano no nome, vale a marcacao do banco.
 // Uma regra so para a etiqueta, o filtro e a busca (antes Santos 2012 ficava sem etiqueta e a Bayern 2024/25 com).
 const RETRO_ATE=2019;
-const APELIDO={'Atlético Mineiro':'galo','Barcelona':'barca'};   // (24/12, usuario) so Galo e Barca (sem acento/cedilha); os outros apelidos nao precisa
+const APELIDO={'Atlético Mineiro':'galo atletico-mg','Barcelona':'barca'};   // (24/12, usuario) so Galo e Barca (sem acento/cedilha); os outros apelidos nao precisa
 const ehRetro=c=>{const m=/^(\d{4})/.exec(c.a||'');return m?(+m[1]<=RETRO_ATE?1:0):(c.r?1:0)};
 const qtd=t=>D.reduce((n,c)=>n+(c.t===t),0);
 function nav(){
