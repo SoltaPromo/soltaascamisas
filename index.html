@@ -150,6 +150,14 @@ html:has(.esc[open]){overflow:hidden}
 .esc .btn{min-height:52px;font-size:16px;margin:2px 0 0}
 .esc .nt{color:light-dark(#0b7a35,#4fd584);white-space:nowrap}
 .esc .nota{font-size:13px;color:var(--mute);text-align:center}.esc .nota b{white-space:nowrap;color:var(--ink)}
+/* (24/12, usuario) botao "Algo errado?": aviso do cliente -> vai para a frente da conferencia. Desliga em AVISAR=false */
+.fig .txt .err{margin:-6px 0 -8px;min-height:34px;padding:0;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);cursor:pointer}
+.fig .txt .err:hover{color:var(--ink)}
+.esc .mot{display:grid;gap:8px}
+.esc .mot button{min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
+.esc .mot button:hover,.esc .mot button:focus-visible{border-color:var(--lar)}
+.esc .qual{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.35}
+.esc .qual img{flex:none;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff}
 .fig.sem .foto{opacity:.45}.fig.sem .btn{background:#555;color:#fff}
 @media(max-width:600px){.fig .txt{padding:8px 9px 10px}.fig .nome{font-size:14px}.btn{font-size:13.5px}}
 .vazio{padding:50px 0;text-align:center;color:var(--mute)}
@@ -299,13 +307,15 @@ function nav(){
   h+=`<a href="#retro" class="retro" data-tipo="retro" data-v="Retrô" aria-current="${cur('retro')}">Retrô</a>`;
   $('#nav').innerHTML=h;
 }
+const AVISAR=true;
+const errado=c=>AVISAR?`<button type="button" class="err" data-err="${c._i}" aria-label="Avisar erro em ${esc(vis(c.n))}">Algo errado?</button>`:'';
 function card(c){
   const tags=[c.k!=='Camisa'?`<span class="tag${c.k==='Feminina'?' f':c.k==='Kit Infantil'?' i':''}">${esc(c.k)}</span>`:'',c.r?'<span class="tag r">Retrô</span>':''].join('');
   const ok=!!c.l,href=ok?`href="${esc(c.l)}" target="_blank" rel="noopener sponsored"`:'';
   if(ok&&(c.v||c.p||c.tm))return `<article class="fig"><button type="button" class="foto" data-esc="${c._i}" tabindex="-1" aria-hidden="true"><img loading="lazy" src="${esc(c.f)}" alt=""></button><span class="tags">${tags}</span>
-<div class="txt"><p class="nome">${esc(vis(c.n))}</p>${c.v?`<p class="opc"><b>OPÇÃO ${esc(opcNum(c.v))}</b>no anúncio do ML</p>`:''}<button type="button" class="btn" data-esc="${c._i}">Ver anúncio ↗</button></div></article>`;
+<div class="txt"><p class="nome">${esc(vis(c.n))}</p>${c.v?`<p class="opc"><b>OPÇÃO ${esc(opcNum(c.v))}</b>no anúncio do ML</p>`:''}<button type="button" class="btn" data-esc="${c._i}">Ver anúncio ↗</button>${errado(c)}</div></article>`;
   return `<article class="fig${ok?'':' sem'}"><a class="foto" ${href} tabindex="-1" aria-hidden="true"><img loading="lazy" src="${esc(c.f)}" alt=""></a><span class="tags">${tags}</span>
-<div class="txt"><p class="nome">${esc(vis(c.n))}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>`:`<span class="btn">Peça na DM</span>`}</div></article>`;
+<div class="txt"><p class="nome">${esc(vis(c.n))}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>${errado(c)}`:`<span class="btn">Peça na DM</span>`}</div></article>`;
 }
 // (23/12, usuario) o link de afiliado do ML sempre abre na 1a opcao do anuncio. Se a camisa e outra opcao (c.v; c.vf = foto
 // que aparece nela), a telinha mostra o que escolher ANTES de ir. Fica aberta: quem voltar ao site ve de novo a opcao.
@@ -323,10 +333,27 @@ function telinha(c){
 ${c.v?`<p class="nota">Antes de pagar, confira se marcou a <b>OPÇÃO ${esc(opcNum(c.v))}</b>.</p>`:''}</div>`;
   $('#esc').showModal();$('#esc').scrollTop=0;
 }
+// (24/12, usuario) AVISO DE ERRO: 4 motivos prontos, sem texto livre e sem contato (nada da pessoa). Vai pelo contador (evento telinha,
+// onde=erro): claude_lote.py poe o link na frente da conferencia. Sozinho nao tira nada do site.
+const MOTIVOS=[['outra','O anúncio mostra outra camisa'],['nome','Time, ano ou modelo errado'],['foto','A foto não combina'],['link','O link não abre']];
+let noErro=null;
+function telaErro(c){
+  noErro=c;
+  $('#esc').innerHTML=`<div class="dentro"><button type="button" class="x" aria-label="Fechar">×</button><h2 id="esc-t">O que está errado?</h2>
+<div class="qual"><img src="${esc(c.f)}" alt=""><span>${esc(vis(c.n))}</span></div>
+<div class="mot">${MOTIVOS.map(([k,t])=>`<button type="button" data-mot="${k}">${t}</button>`).join('')}</div>
+<p class="nota">É normal o anúncio ter outro título e a camisa aparecer na foto de outro produto.</p></div>`;
+  $('#esc').showModal();$('#esc').scrollTop=0;
+}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-err]');if(b&&D[+b.dataset.err])telaErro(D[+b.dataset.err])});
+$('#esc').addEventListener('click',e=>{const b=e.target.closest('[data-mot]');if(!b||!noErro)return;
+  contarNosso('erro',{camisa:vis(noErro.n),time:noErro.t,link:noErro.l,motivo:b.dataset.mot});
+  $('#esc').innerHTML='<div class="dentro"><button type="button" class="x" aria-label="Fechar">×</button><h2 id="esc-t">Obrigado por avisar!</h2><p>Vamos conferir essa camisa.</p><button type="button" class="btn x2">Voltar às camisas</button></div>';
+  $('#esc .x2').focus();noErro=null});
 const dadosClique=(c,onde)=>({camisa:vis(c.n),time:c.t,liga:c.g,onde,filtro:sel.tipo==='todas'?(q?'busca':'todas'):sel.v,pagina:pag});
 let naTela=null;
 $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-esc]');if(!b)return;naTela=D[+b.dataset.esc];if(!naTela)return;telinha(naTela);contar('telinha',dadosClique(naTela,b.classList.contains('btn')?'botao':'foto'))});
-$('#esc').addEventListener('click',e=>{if(e.target.closest('a[href]'))return contar('camisa',dadosClique(naTela,'telinha'));if(e.target===e.currentTarget||e.target.closest('.x'))$('#esc').close()});
+$('#esc').addEventListener('click',e=>{if(e.target.closest('a[href]'))return contar('camisa',dadosClique(naTela,'telinha'));if(e.target===e.currentTarget||e.target.closest('.x,.x2'))$('#esc').close()});
 // (17/12, usuario) 1a pagina: so clubes com 4+ camisas, sempre 1 brasileiro e 1 europeu, ate 6 por clube; muda 1x por dia
 function vitrine(){
   const por=new Map();for(const c of D){if(c.g==='Seleções')continue;if(!por.has(c.t))por.set(c.t,[]);por.get(c.t).push(c)}
@@ -408,6 +435,7 @@ function contarNosso(ev,d={}){try{
   VISITA.t=agora;try{sessionStorage.setItem('visita',JSON.stringify(VISITA))}catch(_){}
   if(nova)mandar({ev:'visita'});
   if(ev==='camisa'||ev==='telinha')mandar({ev,camisa:d.camisa,time:d.time,liga:d.liga,onde:d.onde});
+  else if(ev==='erro')mandar({ev:'telinha',onde:'erro',camisa:d.camisa,time:d.time,liga:d.link,termo:d.motivo});
   else if(ev==='filtro')mandar({ev,time:d.tipo==='time'?d.valor:undefined,liga:d.tipo==='liga'?d.valor:undefined,onde:d.tipo,termo:d.valor,qtd:d.camisas});
   else if(ev==='busca')mandar({ev,termo:d.termo,qtd:d.achou});
 }catch(_){}}
