@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Camizzada</title>
+<title>Camizzada: camisas de futebol</title>
 <meta name="description" content="Camizzada: catálogo de camisas de futebol de clubes e seleções, com links conferidos todos os dias para compra no Mercado Livre.">
 <meta name="claude:search" content="Catálogo de camisas de futebol de clubes e seleções, em laranja e preto. O visitante filtra por liga ou time, busca pelo nome no topo e abre o anúncio no Mercado Livre.">
 
@@ -27,7 +27,25 @@ html.trava,html.trava body{overflow:hidden;overscroll-behavior:none}
 </style>
 <!-- (18/12, usuario) contador de cliques: Umami Cloud (gratis, sem cookies). So conta no site publicado (data-domains) -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="85a7b3e4-b8ec-4574-86e6-406d5d9de125" data-domains="soltapromo.github.io,camizzada.com.br,www.camizzada.com.br"></script>
-<meta property="og:image" content="https://camizzada.com.br/assets/camizzada/Compartilhamento.png">
+<!-- (24/12) miniatura do link (WhatsApp, Telegram, Instagram...): titulo, texto e imagem LEVE; o PNG de 660 KB passava do que o WhatsApp costuma aceitar -->
+<link rel="canonical" href="https://camizzada.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Camizzada">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://camizzada.com.br/">
+<meta property="og:title" content="Camizzada: camisas de futebol">
+<meta property="og:description" content="Camisas de clubes e seleções, com links conferidos todos os dias para comprar no Mercado Livre.">
+<meta property="og:image" content="https://camizzada.com.br/assets/camizzada/compartilhar.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Camizzada, camisas de futebol">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#222327">
+<link rel="apple-touch-icon" href="assets/camizzada/icone-180.png">
+<!-- (24/12) o catalogo comeca a baixar junto com a pagina, sem esperar o resto carregar -->
+<script>window.DADOS=fetch('dados.json',{cache:'no-cache'});DADOS.catch(()=>{})</script>
 <link rel="icon" href="assets/camizzada/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/camizzada/tema.css" as="style">
 </head>
@@ -301,6 +319,7 @@ function montarLigas(){
 // (23/12, usuario) RETRO = temporada que comeca em RETRO_ATE ou antes (2019/20 entra, 2020/21 nao). Sem ano no nome, vale a marcacao do banco.
 // Uma regra so para a etiqueta, o filtro e a busca (antes Santos 2012 ficava sem etiqueta e a Bayern 2024/25 com).
 const RETRO_ATE=2019;
+const APELIDO={'Atlético Mineiro':'galo','Barcelona':'barca'};   // (24/12, usuario) so Galo e Barca (sem acento/cedilha); os outros apelidos nao precisa
 const ehRetro=c=>{const m=/^(\d{4})/.exec(c.a||'');return m?(+m[1]<=RETRO_ATE?1:0):(c.r?1:0)};
 const qtd=t=>D.reduce((n,c)=>n+(c.t===t),0);
 function nav(){
@@ -316,12 +335,13 @@ function nav(){
 }
 const AVISAR=true;
 const errado=c=>AVISAR?`<button type="button" class="err" data-err="${c._i}" aria-label="Avisar erro em ${esc(vis(c.n))}">Algo errado?</button>`:'';
+let nFoto=0;            // (24/12) as 4 primeiras fotos da tela vem na frente
 function card(c){
   const tags=[c.k!=='Camisa'?`<span class="tag${c.k==='Feminina'?' f':c.k==='Kit Infantil'?' i':''}">${esc(c.k)}</span>`:'',c.r?'<span class="tag r">Retrô</span>':''].join('');
   const ok=!!c.l,href=ok?`href="${esc(c.l)}" target="_blank" rel="noopener sponsored"`:'';
-  if(ok&&(c.v||c.p||c.tm))return `<article class="fig"><button type="button" class="foto" data-esc="${c._i}" tabindex="-1" aria-hidden="true"><img loading="lazy" src="${esc(c.f)}" alt=""></button><span class="tags">${tags}</span>
+  if(ok&&(c.v||c.p||c.tm))return `<article class="fig"><button type="button" class="foto" data-esc="${c._i}" tabindex="-1" aria-hidden="true"><img ${nFoto++<4?'fetchpriority="high"':'loading="lazy"'} src="${esc(c.f)}" alt=""></button><span class="tags">${tags}</span>
 <div class="txt"><p class="nome">${esc(vis(c.n))}</p>${c.v?`<p class="opc"><b>OPÇÃO ${esc(opcNum(c.v))}</b>no anúncio do ML</p>`:''}<button type="button" class="btn" data-esc="${c._i}">Ver anúncio ↗</button>${errado(c)}</div></article>`;
-  return `<article class="fig${ok?'':' sem'}"><a class="foto" ${href} tabindex="-1" aria-hidden="true"><img loading="lazy" src="${esc(c.f)}" alt=""></a><span class="tags">${tags}</span>
+  return `<article class="fig${ok?'':' sem'}"><a class="foto" ${href} tabindex="-1" aria-hidden="true"><img ${nFoto++<4?'fetchpriority="high"':'loading="lazy"'} src="${esc(c.f)}" alt=""></a><span class="tags">${tags}</span>
 <div class="txt"><p class="nome">${esc(vis(c.n))}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>${errado(c)}`:`<span class="btn">Peça na DM</span>`}</div></article>`;
 }
 // (23/12, usuario) o link de afiliado do ML sempre abre na 1a opcao do anuncio. Se a camisa e outra opcao (c.v; c.vf = foto
@@ -371,7 +391,7 @@ function vitrine(){
   return out;
 }
 function render(){
-  if(PARADO)return;
+  if(PARADO)return;nFoto=0;
   const termos=sem(q).split(/\s+/).filter(Boolean);
   let L=D,titulo='Todas as camisas',sub='Escolha uma liga ou um time nos filtros, ou busque pelo nome.',P,total;
   if(termos.length){L=D.filter(c=>termos.every(w=>c._b.includes(w)));titulo=`Busca: “${q.trim()}”`;sub=''}
@@ -516,11 +536,11 @@ function conferir(){fetch('dados.json',{cache:'no-cache'}).then(r=>Promise.all([
 }).catch(()=>{})}
 setInterval(()=>{if(!document.hidden)conferir()},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferir()});
-fetch('dados.json',{cache:'no-cache'}).then(r=>Promise.all([r.json().then(juntar),agoraServ(r)])).then(([d,agora])=>{
+(window.DADOS||fetch('dados.json',{cache:'no-cache'})).then(r=>Promise.all([r.json().then(juntar),agoraServ(r)])).then(([d,agora])=>{
   ASS=assin(d);PARADO=parado(d,agora);if(d.atualizando)aviso('atualizando');
   if(d.tarja)TARJA=d.tarja;
   ORDEM=d.ligas||[];FIXOS=d.fixos||[];EUROPEIAS=new Set(d.europeias||[]);
-  D=d.camisas.map((c,i)=>({...c,_i:i,r:ehRetro(c)})).map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':''].join(' '))}));LINKS=new Map(D.filter(c=>c.l&&!c.v&&!c.p&&!c.tm).map(c=>[c.l,c]));
+  D=d.camisas.map((c,i)=>({...c,_i:i,r:ehRetro(c)})).map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':'',APELIDO[c.t]].join(' '))}));LINKS=new Map(D.filter(c=>c.l&&!c.v&&!c.p&&!c.tm).map(c=>[c.l,c]));
   montarLigas();
   if(PARADO){vazioComFundo({...d,tarja:TARJA_PARADO(d)});return}
   if(!D.length&&(d.fundo||[]).length){vazioComFundo(d);return}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://camizzada.com.br/sitemap.xml
