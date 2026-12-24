@@ -379,7 +379,35 @@ document.addEventListener('click',e=>{const a=e.target.closest('#inicio,[data-in
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;pag=1;render()},120);contarBusca(e.target.value)});
 // (18/12, usuario) CONTADOR (Umami): clique em cada camisa ("Ver anuncio" ou foto), em cada time/liga do filtro e as
 // buscas digitadas. Se o Umami estiver bloqueado (ad-block), nada quebra: so nao conta.
-const contar=(ev,dados)=>{try{window.umami&&umami.track(ev,dados)}catch(_){}};
+const contar=(ev,dados)=>{try{window.umami&&umami.track(ev,dados)}catch(_){}contarNosso(ev,dados)};
+// (23/12, usuario) CONTADOR PROPRIO (Cloudflare, contador_worker.js), junto com o Umami: alimenta os relatorios do cliques.py.
+// Sem cookie e sem nada da pessoa: so um numero sorteado por visita, que vale ate fechar a aba ou 30 min parado.
+// Fora do ar ou bloqueado: nada quebra, so nao conta. Link com ?de=whatsapp (telegram, instagram) diz de onde a pessoa veio.
+const CONTADOR='https://contador-camizzada.camizzada.workers.dev/e',CONTA=/^(www\.)?camizzada\.com\.br$|^soltapromo\.github\.io$/.test(location.hostname)&&!navigator.webdriver&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent);
+let VISITA=null;
+function deOnde(){
+  const de=(new URLSearchParams(location.search).get('de')||'').toLowerCase();if(['whatsapp','telegram','instagram'].includes(de))return de;
+  let r='';try{r=new URL(document.referrer).hostname}catch(_){}
+  if(/whatsapp|^wa\.me$/.test(r))return 'whatsapp';
+  if(/telegram|^t\.me$/.test(r))return 'telegram';
+  if(/instagram/.test(r)||/instagram/i.test(navigator.userAgent))return 'instagram';
+  if(/(^|\.)google\./.test(r))return 'google';
+  return !r||r===location.hostname||/camizzada\.com\.br$|^soltapromo\.github\.io$/.test(r)?'direto':'outro';
+}
+function mandar(e){fetch(CONTADOR,{method:'POST',body:JSON.stringify({...e,v:VISITA.v,o:VISITA.o}),keepalive:true,credentials:'omit'}).catch(()=>{})}
+function contarNosso(ev,d={}){try{
+  if(!CONTA)return;
+  const agora=Date.now();
+  if(!VISITA)try{VISITA=JSON.parse(sessionStorage.getItem('visita'))}catch(_){}
+  const nova=!VISITA||!VISITA.v||agora-VISITA.t>18e5;
+  if(nova)VISITA={v:Math.random().toString(36).slice(2,12)+(agora%1296).toString(36),o:deOnde()};
+  VISITA.t=agora;try{sessionStorage.setItem('visita',JSON.stringify(VISITA))}catch(_){}
+  if(nova)mandar({ev:'visita'});
+  if(ev==='camisa'||ev==='telinha')mandar({ev,camisa:d.camisa,time:d.time,liga:d.liga,onde:d.onde});
+  else if(ev==='filtro')mandar({ev,time:d.tipo==='time'?d.valor:undefined,liga:d.tipo==='liga'?d.valor:undefined,onde:d.tipo,termo:d.valor,qtd:d.camisas});
+  else if(ev==='busca')mandar({ev,termo:d.termo,qtd:d.achou});
+}catch(_){}}
+contarNosso('visita');
 let LINKS=new Map();
 $('#main').addEventListener('click',e=>{const a=e.target.closest('.fig a[href]');if(!a)return;const c=LINKS.get(a.getAttribute('href'));if(!c)return;
   contar('camisa',dadosClique(c,a.classList.contains('btn')?'botao':'foto'))});
