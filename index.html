@@ -355,7 +355,7 @@ function telinha(c){
   $('#esc').innerHTML=`<div class="dentro"><button type="button" class="x" aria-label="Fechar">×</button><h2 id="esc-t">${c.v?'Escolha a opção certa no anúncio':tm?'Escolha o seu tamanho no anúncio':'Atenção à foto do anúncio'}</h2>
 <div class="par"><figure><img src="${esc(c.f)}" alt=""><figcaption>${esc(vis(c.n))}</figcaption></figure>${c.vf?`<figure class="alvo"><img src="${esc(c.vf)}" alt=""><figcaption>Como ela aparece no anúncio</figcaption></figure>`:''}</div>
 <ol><li><i>1</i>${c.vp?`<img src="${esc(c.vp)}" alt="">`:''}<span>${c.vp?'Abre com <strong>esta foto</strong>, é&nbsp;normal.<br>':''}Toque em <strong>Ir para produto</strong></span></li>
-<li><i>2</i><span>${c.v?`Em <b class="nt">Cor</b>, escolha ${op}`:tm?`Em <b class="nt">Cor</b>, escolha <strong>um tamanho</strong> para a camisa aparecer<br><span class="op">${c.tm.map(t=>esc(t).replace(/ /g,'&nbsp;').replace(/-/g,'&#8209;')).join('&nbsp;· ')}</span>`:`A camisa está na <strong>${+c.p}ª&nbsp;foto</strong>${c.vd?' <b class="nt">(Não troque a cor)</b>':''}`}</span></li></ol>
+<li><i>2</i><span>${c.v?`Em <b class="nt">Cor</b>, escolha ${op}`:tm?`Em <b class="nt">Cor</b>, escolha <strong>um tamanho</strong> para a camisa aparecer nas fotos<br><span class="op">${c.tm.map(t=>esc(t).replace(/ /g,'&nbsp;').replace(/-/g,'&#8209;')).join('&nbsp;· ')}</span>`:`A camisa está na <strong>${+c.p}ª&nbsp;foto</strong>${c.vd?' <b class="nt">(Não troque a cor)</b>':''}`}</span></li></ol>
 <a class="btn" href="${esc(c.l)}" target="_blank" rel="noopener sponsored">Entendi, ir para o anúncio ↗</a></div>`;
   $('#esc').showModal();$('#esc').scrollTop=0;
 }
