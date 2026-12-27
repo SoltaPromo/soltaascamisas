@@ -339,7 +339,7 @@ let nFoto=0;            // (24/12) as 4 primeiras fotos da tela vem na frente
 function card(c){
   const tags=[c.k!=='Camisa'?`<span class="tag${c.k==='Feminina'?' f':c.k==='Kit Infantil'?' i':''}">${esc(c.k)}</span>`:'',c.r?'<span class="tag r">Retrô</span>':''].join('');
   const ok=!!c.l,href=ok?`href="${esc(c.l)}" target="_blank" rel="noopener sponsored"`:'';
-  if(ok&&(c.v||c.p||c.tm))return `<article class="fig"><button type="button" class="foto" data-esc="${c._i}" tabindex="-1" aria-hidden="true"><img ${nFoto++<4?'fetchpriority="high"':'loading="lazy"'} src="${esc(c.f)}" alt=""></button><span class="tags">${tags}</span>
+  if(ok&&(c.v||c.p||c.tm||c.ts))return `<article class="fig"><button type="button" class="foto" data-esc="${c._i}" tabindex="-1" aria-hidden="true"><img ${nFoto++<4?'fetchpriority="high"':'loading="lazy"'} src="${esc(c.f)}" alt=""></button><span class="tags">${tags}</span>
 <div class="txt"><p class="nome">${esc(vis(c.n))}</p>${c.v?`<p class="opc"><b>OPÇÃO ${esc(opcNum(c.v))}</b>no anúncio do ML</p>`:''}<button type="button" class="btn" data-esc="${c._i}">Ver anúncio ↗</button>${errado(c)}</div></article>`;
   return `<article class="fig${ok?'':' sem'}"><a class="foto" ${href} tabindex="-1" aria-hidden="true"><img ${nFoto++<4?'fetchpriority="high"':'loading="lazy"'} src="${esc(c.f)}" alt=""></a><span class="tags">${tags}</span>
 <div class="txt"><p class="nome">${esc(vis(c.n))}</p>${ok?`<a class="btn" ${href}>Ver anúncio ↗</a>${errado(c)}`:`<span class="btn">Peça na DM</span>`}</div></article>`;
@@ -351,11 +351,12 @@ function card(c){
 // (23/12, usuario) c.tm = tamanhos: o anuncio abre marcado em "Imagem de capa - Nao selecione" e a camisa esta nos tamanhos.
 function telinha(c){
   const tm=c.tm&&!c.v;
+  const na=c.p?`<br>Ela está na <strong>${+c.p}ª&nbsp;foto</strong>`:'',ts=`<strong>um tamanho</strong> para a camisa aparecer nas fotos`; // (27/12) c.ts = tamanho em outro seletor
   const op=c.v?`<span class="op">OPÇÃO ${esc(opcNum(c.v))}</span>`:'';
-  $('#esc').innerHTML=`<div class="dentro"><button type="button" class="x" aria-label="Fechar">×</button><h2 id="esc-t">${c.v?'Escolha a opção certa no anúncio':tm?'Escolha o seu tamanho no anúncio':'Atenção à foto do anúncio'}</h2>
+  $('#esc').innerHTML=`<div class="dentro"><button type="button" class="x" aria-label="Fechar">×</button><h2 id="esc-t">${c.v?'Escolha a opção certa no anúncio':tm||c.ts?'Escolha o seu tamanho no anúncio':'Atenção à foto do anúncio'}</h2>
 <div class="par"><figure><img src="${esc(c.f)}" alt=""><figcaption>${esc(vis(c.n))}</figcaption></figure>${c.vf?`<figure class="alvo"><img src="${esc(c.vf)}" alt=""><figcaption>Como ela aparece no anúncio</figcaption></figure>`:''}</div>
 <ol><li><i>1</i>${c.vp?`<img src="${esc(c.vp)}" alt="">`:''}<span>${c.vp?'Abre com <strong>esta foto</strong>, é&nbsp;normal.<br>':''}Toque em <strong>Ir para produto</strong></span></li>
-<li><i>2</i><span>${c.v?`Em <b class="nt">Cor</b>, escolha ${op}`:tm?`Em <b class="nt">Cor</b>, escolha <strong>um tamanho</strong> para a camisa aparecer nas fotos<br><span class="op">${c.tm.map(t=>esc(t).replace(/ /g,'&nbsp;').replace(/-/g,'&#8209;')).join('&nbsp;· ')}</span>`:`A camisa está na <strong>${+c.p}ª&nbsp;foto</strong>${c.vd?' <b class="nt">(Não troque a cor)</b>':''}`}</span></li></ol>
+<li><i>2</i><span>${c.v?`Em <b class="nt">Cor</b>, escolha ${op}${c.ts?`<br>Depois escolha ${ts}`:''}${na}`:c.ts?`Escolha ${ts}${na}`:tm?`Em <b class="nt">Cor</b>, escolha <strong>um tamanho</strong> para a camisa aparecer nas fotos<br><span class="op">${c.tm.map(t=>esc(t).replace(/ /g,'&nbsp;').replace(/-/g,'&#8209;')).join('&nbsp;· ')}</span>${na}`:`A camisa está na <strong>${+c.p}ª&nbsp;foto</strong>${c.vd?' <b class="nt">(Não troque a cor)</b>':''}`}</span></li></ol>
 <a class="btn" href="${esc(c.l)}" target="_blank" rel="noopener sponsored">Entendi, ir para o anúncio ↗</a></div>`;
   $('#esc').showModal();$('#esc').scrollTop=0;
 }
@@ -510,7 +511,7 @@ let TARJA='Links sendo atualizados, voltamos em breve!';
 const TARJA_PARADO=d=>(d.tarja&&!(d.camisas||[]).length)?d.tarja:'Links sendo atualizados, voltamos em breve!';
 // (13/12) AVISO DE ATUALIZACAO: de 2 em 2 min confere se o catalogo mudou (camisas, links ou fotos). Mudou -> "Catalogo
 // atualizado" com botao para recarregar. Loja em retomada (dados.atualizando) -> "Atualizando os links..." ate terminar.
-const assin=d=>(d.camisas||[]).map(c=>c.n+'|'+c.l+'|'+c.f+(c.v||c.p||c.tm?'|'+(c.v||c.p||'tam'):'')).sort().join('\n')+'#'+(d.tarja||'');
+const assin=d=>(d.camisas||[]).map(c=>c.n+'|'+c.l+'|'+c.f+(c.v||c.p||c.tm||c.ts?'|'+(c.v||c.p||'tam'):'')).sort().join('\n')+'#'+(d.tarja||'');
 let ASS=null,estAviso='',fechado='';
 function aviso(tipo){
   if(tipo===estAviso||tipo===fechado)return;estAviso=tipo;const a=$('#aviso');
@@ -540,7 +541,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferir()
   ASS=assin(d);PARADO=parado(d,agora);if(d.atualizando)aviso('atualizando');
   if(d.tarja)TARJA=d.tarja;
   ORDEM=d.ligas||[];FIXOS=d.fixos||[];EUROPEIAS=new Set(d.europeias||[]);
-  D=d.camisas.map((c,i)=>({...c,_i:i,r:ehRetro(c)})).map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':'',APELIDO[c.t]].join(' '))}));LINKS=new Map(D.filter(c=>c.l&&!c.v&&!c.p&&!c.tm).map(c=>[c.l,c]));
+  D=d.camisas.map((c,i)=>({...c,_i:i,r:ehRetro(c)})).map(c=>({...c,_b:sem([c.n,c.t,c.g,c.a,c.k,c.r?'retro':'',APELIDO[c.t]].join(' '))}));LINKS=new Map(D.filter(c=>c.l&&!c.v&&!c.p&&!c.tm&&!c.ts).map(c=>[c.l,c]));
   montarLigas();
   if(PARADO){vazioComFundo({...d,tarja:TARJA_PARADO(d)});return}
   if(!D.length&&(d.fundo||[]).length){vazioComFundo(d);return}
